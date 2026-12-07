@@ -7,6 +7,8 @@ one tidy Excel workbook. Extraction is done by **Azure AI Document Intelligence*
 invoice model); a built-in **mock mode** runs the whole thing on your machine with no Azure
 account.
 
+![The web page after converting the five sample documents: 5 documents, 20 line items, 4 alerts](docs/screenshot.jpg)
+
 ## The business problem
 
 A small Argentine distributor or shop receives dozens of supplier documents every week: printed
