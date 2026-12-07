@@ -1,0 +1,186 @@
+{
+  "apiVersion": "2024-11-30",
+  "modelId": "prebuilt-invoice",
+  "stringIndexType": "textElements",
+  "content": "R\nAlmacén Mayorista Tres Teros Inventados S.A.\nPasaje Demo 55, Pueblo Prueba, Entre Ríos\nREMITO\nN° 0002-00000391\nFecha: 20/03/2026\nCUIT: 30-71555904-4\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-72468006-9\nGA-0170 Galletitas de agua 170 g 48\nAR-1000 Arroz largo fino 1 kg 60\nHA-1000 Harina 000 1 kg 100\nSA-0500 Sal fina 500 g 36\nTE-0050 Té en saquitos x 50 un 24\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
+  "documents": [
+    {
+      "docType": "invoice",
+      "fields": {
+        "VendorName": {
+          "type": "string",
+          "valueString": "Almacén Mayorista Tres Teros Inventados S.A.",
+          "content": "Almacén Mayorista Tres Teros Inventados S.A.",
+          "confidence": 0.95
+        },
+        "VendorAddress": {
+          "type": "string",
+          "valueString": "Pasaje Demo 55, Pueblo Prueba, Entre Ríos",
+          "content": "Pasaje Demo 55, Pueblo Prueba, Entre Ríos",
+          "confidence": 0.9
+        },
+        "VendorTaxId": {
+          "type": "string",
+          "valueString": "30-71555904-4",
+          "content": "30-71555904-4",
+          "confidence": 0.95
+        },
+        "CustomerName": {
+          "type": "string",
+          "valueString": "Autoservicio La Esquina Inventada S.R.L.",
+          "content": "Autoservicio La Esquina Inventada S.R.L.",
+          "confidence": 0.95
+        },
+        "CustomerTaxId": {
+          "type": "string",
+          "valueString": "30-72468006-9",
+          "content": "30-72468006-9",
+          "confidence": 0.95
+        },
+        "InvoiceId": {
+          "type": "string",
+          "valueString": "0002-00000391",
+          "content": "0002-00000391",
+          "confidence": 0.95
+        },
+        "InvoiceDate": {
+          "type": "date",
+          "valueDate": "2026-03-20",
+          "content": "20/03/2026",
+          "confidence": 0.96
+        },
+        "Items": {
+          "type": "array",
+          "valueArray": [
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "GA-0170",
+                  "content": "GA-0170",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Galletitas de agua 170 g",
+                  "content": "Galletitas de agua 170 g",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 48.0,
+                  "content": "48",
+                  "confidence": 0.96
+                }
+              },
+              "content": "GA-0170 Galletitas de agua 170 g 48",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "AR-1000",
+                  "content": "AR-1000",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Arroz largo fino 1 kg",
+                  "content": "Arroz largo fino 1 kg",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 60.0,
+                  "content": "60",
+                  "confidence": 0.96
+                }
+              },
+              "content": "AR-1000 Arroz largo fino 1 kg 60",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "HA-1000",
+                  "content": "HA-1000",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Harina 000 1 kg",
+                  "content": "Harina 000 1 kg",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 100.0,
+                  "content": "100",
+                  "confidence": 0.96
+                }
+              },
+              "content": "HA-1000 Harina 000 1 kg 100",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "SA-0500",
+                  "content": "SA-0500",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Sal fina 500 g",
+                  "content": "Sal fina 500 g",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 36.0,
+                  "content": "36",
+                  "confidence": 0.96
+                }
+              },
+              "content": "SA-0500 Sal fina 500 g 36",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "TE-0050",
+                  "content": "TE-0050",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Té en saquitos x 50 un",
+                  "content": "Té en saquitos x 50 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 24.0,
+                  "content": "24",
+                  "confidence": 0.96
+                }
+              },
+              "content": "TE-0050 Té en saquitos x 50 un 24",
+              "confidence": 0.9
+            }
+          ]
+        }
+      },
+      "confidence": 0.93
+    }
+  ]
+}

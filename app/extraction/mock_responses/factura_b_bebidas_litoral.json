@@ -1,0 +1,206 @@
+{
+  "apiVersion": "2024-11-30",
+  "modelId": "prebuilt-invoice",
+  "stringIndexType": "textElements",
+  "content": "B\nBebidas del Litoral Fantasía S.A.\nCostanera Imaginaria 300, Puerto Ejemplo, Corrientes\nFACTURA\nN° 0005-00012090\nFecha: 23/03/2026\nCUIT: 30-70333105-3\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-72468006-9\nAG-2000 Agua mineral 2 l x 6 un 30 5.400,00 162.000,00\nGS-2250 Gaseosa cola 2,25 l x 6 un 25 14.850,00 371.250,00\nJU-1000 Jugo de naranja 1 l x 8 un 10 12.640,00 126.400,00\nTOTAL $ 659.650,00\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
+  "documents": [
+    {
+      "docType": "invoice",
+      "fields": {
+        "VendorName": {
+          "type": "string",
+          "valueString": "Bebidas del Litoral Fantasía S.A.",
+          "content": "Bebidas del Litoral Fantasía S.A.",
+          "confidence": 0.95
+        },
+        "VendorAddress": {
+          "type": "string",
+          "valueString": "Costanera Imaginaria 300, Puerto Ejemplo, Corrientes",
+          "content": "Costanera Imaginaria 300, Puerto Ejemplo, Corrientes",
+          "confidence": 0.9
+        },
+        "VendorTaxId": {
+          "type": "string",
+          "valueString": "30-70333105-3",
+          "content": "30-70333105-3",
+          "confidence": 0.95
+        },
+        "CustomerName": {
+          "type": "string",
+          "valueString": "Autoservicio La Esquina Inventada S.R.L.",
+          "content": "Autoservicio La Esquina Inventada S.R.L.",
+          "confidence": 0.95
+        },
+        "CustomerTaxId": {
+          "type": "string",
+          "valueString": "30-72468006-9",
+          "content": "30-72468006-9",
+          "confidence": 0.95
+        },
+        "InvoiceId": {
+          "type": "string",
+          "valueString": "0005-00012090",
+          "content": "0005-00012090",
+          "confidence": 0.95
+        },
+        "InvoiceDate": {
+          "type": "date",
+          "valueDate": "2026-03-23",
+          "content": "23/03/2026",
+          "confidence": 0.96
+        },
+        "Items": {
+          "type": "array",
+          "valueArray": [
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "AG-2000",
+                  "content": "AG-2000",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Agua mineral 2 l x 6 un",
+                  "content": "Agua mineral 2 l x 6 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 30.0,
+                  "content": "30",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 5400.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "5.400,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 162000.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "162.000,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "AG-2000 Agua mineral 2 l x 6 un 30 5.400,00 162.000,00",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "GS-2250",
+                  "content": "GS-2250",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Gaseosa cola 2,25 l x 6 un",
+                  "content": "Gaseosa cola 2,25 l x 6 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 25.0,
+                  "content": "25",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 14850.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "14.850,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 371250.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "371.250,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "GS-2250 Gaseosa cola 2,25 l x 6 un 25 14.850,00 371.250,00",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "JU-1000",
+                  "content": "JU-1000",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Jugo de naranja 1 l x 8 un",
+                  "content": "Jugo de naranja 1 l x 8 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 10.0,
+                  "content": "10",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 12640.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "12.640,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 126400.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "126.400,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "JU-1000 Jugo de naranja 1 l x 8 un 10 12.640,00 126.400,00",
+              "confidence": 0.9
+            }
+          ]
+        },
+        "InvoiceTotal": {
+          "type": "currency",
+          "valueCurrency": {
+            "currencySymbol": "$",
+            "amount": 659650.0,
+            "currencyCode": "ARS"
+          },
+          "content": "659.650,00",
+          "confidence": 0.94
+        }
+      },
+      "confidence": 0.93
+    }
+  ]
+}

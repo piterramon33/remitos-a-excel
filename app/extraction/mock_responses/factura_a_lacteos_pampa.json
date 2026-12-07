@@ -1,0 +1,271 @@
+{
+  "apiVersion": "2024-11-30",
+  "modelId": "prebuilt-invoice",
+  "stringIndexType": "textElements",
+  "content": "A\nLácteos Pampa Imaginaria S.R.L.\nRuta Ficticia 8 km 214, Colonia Modelo, Córdoba\nFACTURA\nN° 0001-00007715\nFecha: 18/03/2026\nCUIT: 33-69012303-2\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-72468006-9\nLE-1000 Leche entera sachet 1 l x 12 un 20 13.560,00 271.200,00\nQC-0300 Queso cremoso horma 3 kg 5 27.300,00 136.500,00\nMT-0200 Manteca 200 g x 20 un 4 46.800,00 187.200,00\nDL-0400 Dulce de leche 400 g x 12 un 7 31.250,00 218.750,00\nSubtotal $ 828.650,00\nIVA $ 174.016,50\nTOTAL $ 1.002.666,50\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
+  "documents": [
+    {
+      "docType": "invoice",
+      "fields": {
+        "VendorName": {
+          "type": "string",
+          "valueString": "Lácteos Pampa Imaginaria S.R.L.",
+          "content": "Lácteos Pampa Imaginaria S.R.L.",
+          "confidence": 0.95
+        },
+        "VendorAddress": {
+          "type": "string",
+          "valueString": "Ruta Ficticia 8 km 214, Colonia Modelo, Córdoba",
+          "content": "Ruta Ficticia 8 km 214, Colonia Modelo, Córdoba",
+          "confidence": 0.9
+        },
+        "VendorTaxId": {
+          "type": "string",
+          "valueString": "33-69012303-2",
+          "content": "33-69012303-2",
+          "confidence": 0.95
+        },
+        "CustomerName": {
+          "type": "string",
+          "valueString": "Autoservicio La Esquina Inventada S.R.L.",
+          "content": "Autoservicio La Esquina Inventada S.R.L.",
+          "confidence": 0.95
+        },
+        "CustomerTaxId": {
+          "type": "string",
+          "valueString": "30-72468006-9",
+          "content": "30-72468006-9",
+          "confidence": 0.95
+        },
+        "InvoiceId": {
+          "type": "string",
+          "valueString": "0001-00007715",
+          "content": "0001-00007715",
+          "confidence": 0.95
+        },
+        "InvoiceDate": {
+          "type": "date",
+          "valueDate": "2026-03-18",
+          "content": "18/03/2026",
+          "confidence": 0.96
+        },
+        "Items": {
+          "type": "array",
+          "valueArray": [
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "LE-1000",
+                  "content": "LE-1000",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Leche entera sachet 1 l x 12 un",
+                  "content": "Leche entera sachet 1 l x 12 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 20.0,
+                  "content": "20",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 13560.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "13.560,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 271200.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "271.200,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "LE-1000 Leche entera sachet 1 l x 12 un 20 13.560,00 271.200,00",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "QC-0300",
+                  "content": "QC-0300",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Queso cremoso horma 3 kg",
+                  "content": "Queso cremoso horma 3 kg",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 5.0,
+                  "content": "5",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 27300.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "27.300,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 136500.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "136.500,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "QC-0300 Queso cremoso horma 3 kg 5 27.300,00 136.500,00",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "MT-0200",
+                  "content": "MT-0200",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Manteca 200 g x 20 un",
+                  "content": "Manteca 200 g x 20 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 4.0,
+                  "content": "4",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 46800.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "46.800,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 187200.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "187.200,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "MT-0200 Manteca 200 g x 20 un 4 46.800,00 187.200,00",
+              "confidence": 0.9
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "DL-0400",
+                  "content": "DL-0400",
+                  "confidence": 0.95
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Dulce de leche 400 g x 12 un",
+                  "content": "Dulce de leche 400 g x 12 un",
+                  "confidence": 0.95
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 7.0,
+                  "content": "7",
+                  "confidence": 0.96
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 31250.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "31.250,00",
+                  "confidence": 0.94
+                },
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 218750.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "218.750,00",
+                  "confidence": 0.94
+                }
+              },
+              "content": "DL-0400 Dulce de leche 400 g x 12 un 7 31.250,00 218.750,00",
+              "confidence": 0.9
+            }
+          ]
+        },
+        "SubTotal": {
+          "type": "currency",
+          "valueCurrency": {
+            "currencySymbol": "$",
+            "amount": 828650.0,
+            "currencyCode": "ARS"
+          },
+          "content": "828.650,00",
+          "confidence": 0.94
+        },
+        "TotalTax": {
+          "type": "currency",
+          "valueCurrency": {
+            "currencySymbol": "$",
+            "amount": 174016.5,
+            "currencyCode": "ARS"
+          },
+          "content": "174.016,50",
+          "confidence": 0.94
+        },
+        "InvoiceTotal": {
+          "type": "currency",
+          "valueCurrency": {
+            "currencySymbol": "$",
+            "amount": 1002666.5,
+            "currencyCode": "ARS"
+          },
+          "content": "1.002.666,50",
+          "confidence": 0.94
+        }
+      },
+      "confidence": 0.93
+    }
+  ]
+}
