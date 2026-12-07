@@ -1,0 +1,220 @@
+"""Business checks: totals that do not add up, CUIT format, duplicated comprobantes."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections import defaultdict
+from decimal import Decimal
+
+from app import models
+from app.models import Alert, Invoice
+
+DEFAULT_TOLERANCE = Decimal("0.05")
+_CUIT_WEIGHTS = (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
+_CUIT_PREFIXES = {"20", "23", "24", "25", "26", "27", "30", "33", "34"}
+
+
+def normalize_cuit(value: str | None) -> str | None:
+    """Return the 11 digits of a CUIT, or ``None`` when the text has another shape."""
+    if not value:
+        return None
+    text = re.sub(r"(?i)c\.?\s*u\.?\s*i\.?\s*[tl]\.?\s*:?", "", value).strip()
+    if not re.fullmatch(r"\d{2}[\s\-.]?\d{8}[\s\-.]?\d", text):
+        return None
+    return re.sub(r"\D", "", text)
+
+
+def cuit_check_digit(first_ten: str) -> int | None:
+    """Mod-11 check digit. ``None`` means no valid CUIT starts with those ten digits."""
+    total = sum(int(d) * w for d, w in zip(first_ten, _CUIT_WEIGHTS, strict=True))
+    remainder = 11 - (total % 11)
+    if remainder == 11:
+        return 0
+    if remainder == 10:
+        return None
+    return remainder
+
+
+def cuit_problem(value: str | None) -> str | None:
+    """Explain what is wrong with a CUIT, or return ``None`` when it is valid."""
+    digits = normalize_cuit(value)
+    if digits is None:
+        return "no tiene el formato XX-XXXXXXXX-X (11 dígitos)"
+    if digits[:2] not in _CUIT_PREFIXES:
+        return f"el prefijo {digits[:2]} no corresponde a un tipo de CUIT conocido"
+    expected = cuit_check_digit(digits[:10])
+    if expected is None or expected != int(digits[10]):
+        return "el dígito verificador no coincide"
+    return None
+
+
+def is_valid_cuit(value: str | None) -> bool:
+    return cuit_problem(value) is None
+
+
+def format_cuit(value: str | None) -> str | None:
+    digits = normalize_cuit(value)
+    if digits is None:
+        return value
+    return f"{digits[:2]}-{digits[2:10]}-{digits[10]}"
+
+
+def _money(value: Decimal) -> str:
+    text = f"{value:,.2f}"
+    return text.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _alert(invoice: Invoice, severity: str, kind: str, detail: str) -> Alert:
+    return Alert(
+        severity=severity,
+        kind=kind,
+        source_file=invoice.source_file,
+        detail=detail,
+        vendor_name=invoice.vendor_name,
+        number=invoice.number,
+    )
+
+
+def check_cuit(invoice: Invoice) -> list[Alert]:
+    if not invoice.vendor_cuit:
+        return [
+            _alert(invoice, "warning", models.MISSING_CUIT, "No se encontró el CUIT del proveedor.")
+        ]
+    problem = cuit_problem(invoice.vendor_cuit)
+    if problem:
+        return [
+            _alert(
+                invoice,
+                "error",
+                models.INVALID_CUIT,
+                f"CUIT '{invoice.vendor_cuit}': {problem}.",
+            )
+        ]
+    return []
+
+
+def check_totals(invoice: Invoice, tolerance: Decimal = DEFAULT_TOLERANCE) -> list[Alert]:
+    """Compare line items against the printed totals.
+
+    Argentine "Factura A" prints net lines plus VAT, so lines are compared with the
+    subtotal when there is one, and subtotal + tax with the total. Without a subtotal
+    (Factura B/C, tickets) lines (+ tax, if printed) are compared with the total.
+    Documents without amounts, like most remitos, are skipped.
+    """
+    alerts: list[Alert] = []
+
+    for index, item in enumerate(invoice.items, start=1):
+        if item.quantity is None or item.unit_price is None or item.amount is None:
+            continue
+        expected = item.quantity * item.unit_price
+        if abs(expected - item.amount) > tolerance:
+            alerts.append(
+                _alert(
+                    invoice,
+                    "warning",
+                    models.LINE_MISMATCH,
+                    f"Renglón {index}: {item.quantity} x {_money(item.unit_price)} = "
+                    f"{_money(expected)}, pero figura {_money(item.amount)}.",
+                )
+            )
+
+    amounts = [item.amount for item in invoice.items if item.amount is not None]
+    lines_sum = sum(amounts, Decimal("0")) if amounts else None
+    tax = invoice.tax or Decimal("0")
+
+    if invoice.subtotal is not None:
+        if lines_sum is not None and abs(lines_sum - invoice.subtotal) > tolerance:
+            alerts.append(
+                _alert(
+                    invoice,
+                    "error",
+                    models.TOTAL_MISMATCH,
+                    f"Los renglones suman {_money(lines_sum)} y el subtotal dice "
+                    f"{_money(invoice.subtotal)} (diferencia "
+                    f"{_money(lines_sum - invoice.subtotal)}).",
+                )
+            )
+        if invoice.total is not None and abs(invoice.subtotal + tax - invoice.total) > tolerance:
+            alerts.append(
+                _alert(
+                    invoice,
+                    "error",
+                    models.TOTAL_MISMATCH,
+                    f"Subtotal {_money(invoice.subtotal)} + impuestos {_money(tax)} = "
+                    f"{_money(invoice.subtotal + tax)}, pero el total dice "
+                    f"{_money(invoice.total)}.",
+                )
+            )
+    elif (
+        invoice.total is not None
+        and lines_sum is not None
+        and abs(lines_sum + tax - invoice.total) > tolerance
+    ):
+        alerts.append(
+            _alert(
+                invoice,
+                "error",
+                models.TOTAL_MISMATCH,
+                f"Los renglones suman {_money(lines_sum)} (+ impuestos {_money(tax)}) "
+                f"y el total dice {_money(invoice.total)}.",
+            )
+        )
+    return alerts
+
+
+def _normalize_text(value: str | None) -> str:
+    text = unicodedata.normalize("NFKD", value or "")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _normalize_number(value: str | None) -> str:
+    """``N° 0001-00001234`` and ``1-1234`` identify the same comprobante."""
+    groups = re.findall(r"\d+", value or "")
+    if not groups:
+        return _normalize_text(value)
+    return "-".join(str(int(g)) for g in groups)
+
+
+def duplicate_key(invoice: Invoice) -> tuple[str, str, str] | None:
+    """Vendor + document type + number. ``None`` when there is not enough data."""
+    if not invoice.number:
+        return None
+    vendor = normalize_cuit(invoice.vendor_cuit) or _normalize_text(invoice.vendor_name)
+    if not vendor:
+        return None
+    return vendor, _normalize_text(invoice.doc_type), _normalize_number(invoice.number)
+
+
+def find_duplicates(invoices: list[Invoice]) -> list[Alert]:
+    groups: dict[tuple[str, str, str], list[Invoice]] = defaultdict(list)
+    for invoice in invoices:
+        key = duplicate_key(invoice)
+        if key is not None:
+            groups[key].append(invoice)
+
+    alerts: list[Alert] = []
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        for invoice in group:
+            others = ", ".join(o.source_file for o in group if o is not invoice)
+            alerts.append(
+                _alert(
+                    invoice,
+                    "error",
+                    models.DUPLICATE,
+                    f"Mismo proveedor y número que: {others}.",
+                )
+            )
+    return alerts
+
+
+def validate(invoices: list[Invoice], tolerance: Decimal = DEFAULT_TOLERANCE) -> list[Alert]:
+    alerts: list[Alert] = []
+    for invoice in invoices:
+        alerts.extend(check_cuit(invoice))
+        alerts.extend(check_totals(invoice, tolerance))
+    alerts.extend(find_duplicates(invoices))
+    return alerts
