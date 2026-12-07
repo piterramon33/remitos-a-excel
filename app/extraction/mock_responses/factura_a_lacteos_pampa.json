@@ -2,7 +2,7 @@
   "apiVersion": "2024-11-30",
   "modelId": "prebuilt-invoice",
   "stringIndexType": "textElements",
-  "content": "A\nLácteos Pampa Imaginaria S.R.L.\nRuta Ficticia 8 km 214, Colonia Modelo, Córdoba\nFACTURA\nN° 0001-00007715\nFecha: 18/03/2026\nCUIT: 33-69012303-2\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-72468006-9\nLE-1000 Leche entera sachet 1 l x 12 un 20 13.560,00 271.200,00\nQC-0300 Queso cremoso horma 3 kg 5 27.300,00 136.500,00\nMT-0200 Manteca 200 g x 20 un 4 46.800,00 187.200,00\nDL-0400 Dulce de leche 400 g x 12 un 7 31.250,00 218.750,00\nSubtotal $ 828.650,00\nIVA $ 174.016,50\nTOTAL $ 1.002.666,50\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
+  "content": "A\nLácteos Pampa Imaginaria S.R.L.\nRuta Ficticia 8 km 214, Colonia Modelo, Córdoba\nFACTURA\nN° 0001-00007715\nFecha: 18/03/2026\nCUIT: 30-99900202-8\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-99900505-1\nLE-1000 Leche entera sachet 1 l x 12 un 20 13.560,00 271.200,00\nQC-0300 Queso cremoso horma 3 kg 5 27.300,00 136.500,00\nMT-0200 Manteca 200 g x 20 un 4 46.800,00 187.200,00\nDL-0400 Dulce de leche 400 g x 12 un 7 31.250,00 218.750,00\nSubtotal $ 828.650,00\nIVA $ 174.016,50\nTOTAL $ 1.002.666,50\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
   "documents": [
     {
       "docType": "invoice",
@@ -21,8 +21,8 @@
         },
         "VendorTaxId": {
           "type": "string",
-          "valueString": "33-69012303-2",
-          "content": "33-69012303-2",
+          "valueString": "30-99900202-8",
+          "content": "30-99900202-8",
           "confidence": 0.95
         },
         "CustomerName": {
@@ -33,8 +33,8 @@
         },
         "CustomerTaxId": {
           "type": "string",
-          "valueString": "30-72468006-9",
-          "content": "30-72468006-9",
+          "valueString": "30-99900505-1",
+          "content": "30-99900505-1",
           "confidence": 0.95
         },
         "InvoiceId": {

@@ -66,8 +66,8 @@ flowchart LR
 ```
 
 Both extractors return the same raw structure (the Document Intelligence `AnalyzeResult` JSON), so
-a single parser serves both and the mock exercises the same code path as production. Files are
-processed in memory and never written to disk.
+a single parser serves both and the mock exercises the same code path as production. Uploaded
+files are only used to build the response; nothing is stored after the request ends.
 
 ## Local demo, step by step
 
@@ -118,7 +118,9 @@ docker run --rm -p 8000:8000 remitos-a-excel
 Interactive API docs are at <http://127.0.0.1:8000/docs>.
 
 > Every company, CUIT, address and product in `samples/` is invented, and each PDF says so in its
-> footer. Regenerate them with `python scripts/generate_samples.py`.
+> footer. The CUITs use the `30-999…` block, well above the numbers issued so far, so they pass
+> the check-digit validation without belonging to a real company. Regenerate the samples with
+> `python scripts/generate_samples.py`.
 
 > In mock mode only the five sample files are recognised (matched by file name). Any other file
 > comes back as an `ERROR_EXTRACCION` alert that tells you to switch to Azure.
@@ -158,7 +160,7 @@ Authentication, in order of preference:
   lines with the **subtotal**, and subtotal + taxes with the **total**. When there is no subtotal
   (Factura B/C), lines (+ taxes, if printed) are compared with the total. Documents without
   amounts, like most remitos, are skipped. Arithmetic uses `Decimal`.
-- **CUIT.** Accepts `30-71234501-9`, `30712345019` and `CUIT: 30-71234501-9`; checks length,
+- **CUIT.** Accepts `30-99900101-3`, `30999001013` and `CUIT: 30-99900101-3`; checks length,
   known prefix (20, 23, 24, 25, 26, 27, 30, 33, 34) and the mod-11 check digit.
 - **Duplicates.** Key = supplier (CUIT, or normalised name when the CUIT is missing) + document
   type + number. `0001-00001234` and `1-1234` are the same number; a remito and an invoice that

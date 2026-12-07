@@ -101,7 +101,7 @@ def test_parse_priced_invoice_from_saved_response() -> None:
     assert invoice.source_file == "factura_a_el_nandu.pdf"
     assert invoice.doc_type == "Factura A"
     assert invoice.vendor_name == "Distribuidora El Ñandú Ficticio S.A."
-    assert invoice.vendor_cuit == "30-71234501-9"
+    assert invoice.vendor_cuit == "30-99900101-3"
     assert invoice.issue_date == date(2026, 3, 12)
     assert invoice.number == "0003-00001842"
     assert invoice.subtotal == Decimal("842104.0")

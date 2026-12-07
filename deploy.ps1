@@ -93,7 +93,8 @@ if ($UseLocalDocker) {
 }
 else {
     Write-Host "[3/4] Building $image in the registry (az acr build)..."
-    az acr build --registry $registryName --image $image $repoRoot --output none
+    # --no-logs: streaming the build log can crash the CLI on Windows consoles (cp1252).
+    az acr build --registry $registryName --image $image --no-logs $repoRoot --output none
     Assert-AzSucceeded 'Image build'
 }
 

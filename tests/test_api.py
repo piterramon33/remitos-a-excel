@@ -66,7 +66,7 @@ def test_convert_samples_returns_workbook_with_three_sheets(client, sample_files
     nandu = headers["factura_a_el_nandu.pdf"]
     assert nandu["Tipo"] == "Factura A"
     assert nandu["Proveedor"] == "Distribuidora El Ñandú Ficticio S.A."
-    assert nandu["CUIT"] == "30-71234501-9"
+    assert nandu["CUIT"] == "30-99900101-3"
     assert nandu["Fecha"] == datetime(2026, 3, 12)
     assert nandu["Número"] == "0003-00001842"
     assert nandu["Total"] == pytest.approx(1018945.84)

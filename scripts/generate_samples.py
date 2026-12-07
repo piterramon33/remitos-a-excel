@@ -3,7 +3,9 @@
     python scripts/generate_samples.py
 
 Writes ``samples/*.pdf`` and ``app/extraction/mock_responses/*.json`` from the data
-below. Every company, CUIT, address and product here is invented.
+below. Every company, CUIT, address and product here is invented. The CUITs use the
+30-999xxxxx block, far above the numbers issued so far, so they cannot belong to a real
+company while still passing the check-digit validation.
 
 The JSON files follow the Document Intelligence ``AnalyzeResult`` shape for the
 ``prebuilt-invoice`` model, but they are built by this script, not recorded from Azure.
@@ -24,7 +26,7 @@ SAMPLES_DIR = ROOT / "samples"
 RESPONSES_DIR = ROOT / "app" / "extraction" / "mock_responses"
 
 CUSTOMER_NAME = "Autoservicio La Esquina Inventada S.R.L."
-CUSTOMER_CUIT = "30-72468006-9"
+CUSTOMER_CUIT = "30-99900505-1"
 CUSTOMER_ADDRESS = "Calle Sin Nombre 742, Villa Ejemplo, Buenos Aires"
 DISCLAIMER = "COMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal."
 
@@ -75,7 +77,7 @@ SAMPLES = [
         kind="FACTURA",
         letter="A",
         vendor="Distribuidora El Ñandú Ficticio S.A.",
-        cuit="30-71234501-9",
+        cuit="30-99900101-3",
         address="Av. de los Ejemplos 1250, Ciudad Inventada, Santa Fe",
         issue_date=date(2026, 3, 12),
         number="0003-00001842",
@@ -87,7 +89,7 @@ SAMPLES = [
         kind="FACTURA",
         letter="A",
         vendor="Lácteos Pampa Imaginaria S.R.L.",
-        cuit="33-69012303-2",
+        cuit="30-99900202-8",
         address="Ruta Ficticia 8 km 214, Colonia Modelo, Córdoba",
         issue_date=date(2026, 3, 18),
         number="0001-00007715",
@@ -105,7 +107,7 @@ SAMPLES = [
         kind="REMITO",
         letter="R",
         vendor="Almacén Mayorista Tres Teros Inventados S.A.",
-        cuit="30-71555904-4",
+        cuit="30-99900303-2",
         address="Pasaje Demo 55, Pueblo Prueba, Entre Ríos",
         issue_date=date(2026, 3, 20),
         number="0002-00000391",
@@ -122,7 +124,7 @@ SAMPLES = [
         kind="FACTURA",
         letter="B",
         vendor="Bebidas del Litoral Fantasía S.A.",
-        cuit="30-70333105-3",  # wrong check digit on purpose (the valid one is 6)
+        cuit="30-99900404-3",  # wrong check digit on purpose (the valid one is 7)
         address="Costanera Imaginaria 300, Puerto Ejemplo, Corrientes",
         issue_date=date(2026, 3, 23),
         number="0005-00012090",
@@ -137,7 +139,7 @@ SAMPLES = [
         kind="FACTURA",
         letter="A",
         vendor="Distribuidora El Ñandú Ficticio S.A.",
-        cuit="30-71234501-9",
+        cuit="30-99900101-3",
         address="Av. de los Ejemplos 1250, Ciudad Inventada, Santa Fe",
         issue_date=date(2026, 3, 12),
         number="0003-00001842",

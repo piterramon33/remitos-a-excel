@@ -2,7 +2,7 @@
   "apiVersion": "2024-11-30",
   "modelId": "prebuilt-invoice",
   "stringIndexType": "textElements",
-  "content": "R\nAlmacén Mayorista Tres Teros Inventados S.A.\nPasaje Demo 55, Pueblo Prueba, Entre Ríos\nREMITO\nN° 0002-00000391\nFecha: 20/03/2026\nCUIT: 30-71555904-4\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-72468006-9\nGA-0170 Galletitas de agua 170 g 48\nAR-1000 Arroz largo fino 1 kg 60\nHA-1000 Harina 000 1 kg 100\nSA-0500 Sal fina 500 g 36\nTE-0050 Té en saquitos x 50 un 24\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
+  "content": "R\nAlmacén Mayorista Tres Teros Inventados S.A.\nPasaje Demo 55, Pueblo Prueba, Entre Ríos\nREMITO\nN° 0002-00000391\nFecha: 20/03/2026\nCUIT: 30-99900303-2\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-99900505-1\nGA-0170 Galletitas de agua 170 g 48\nAR-1000 Arroz largo fino 1 kg 60\nHA-1000 Harina 000 1 kg 100\nSA-0500 Sal fina 500 g 36\nTE-0050 Té en saquitos x 50 un 24\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
   "documents": [
     {
       "docType": "invoice",
@@ -21,8 +21,8 @@
         },
         "VendorTaxId": {
           "type": "string",
-          "valueString": "30-71555904-4",
-          "content": "30-71555904-4",
+          "valueString": "30-99900303-2",
+          "content": "30-99900303-2",
           "confidence": 0.95
         },
         "CustomerName": {
@@ -33,8 +33,8 @@
         },
         "CustomerTaxId": {
           "type": "string",
-          "valueString": "30-72468006-9",
-          "content": "30-72468006-9",
+          "valueString": "30-99900505-1",
+          "content": "30-99900505-1",
           "confidence": 0.95
         },
         "InvoiceId": {

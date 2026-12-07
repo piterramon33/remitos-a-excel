@@ -25,7 +25,7 @@ def invoice(**overrides) -> Invoice:
         "source_file": "a.pdf",
         "doc_type": "Factura A",
         "vendor_name": "Proveedor Inventado S.A.",
-        "vendor_cuit": "30-71234501-9",
+        "vendor_cuit": "30-99900101-3",
         "number": "0001-00000001",
     }
     data.update(overrides)
@@ -42,12 +42,12 @@ def line(quantity: str, unit_price: str, amount: str) -> LineItem:
 @pytest.mark.parametrize(
     "value",
     [
-        "30-71234501-9",
-        "30712345019",
-        "33-69012303-2",
-        "30 71555904 4",
-        "CUIT: 30-70333105-6",
-        "C.U.I.T. 30-72468006-9",
+        "30-99900101-3",
+        "30999001013",
+        "30-99900202-8",
+        "30 99900303 2",
+        "CUIT: 30-99900404-7",
+        "C.U.I.T. 30-99900505-1",
     ],
 )
 def test_valid_cuits(value: str) -> None:
@@ -57,11 +57,11 @@ def test_valid_cuits(value: str) -> None:
 @pytest.mark.parametrize(
     "value",
     [
-        "30-70333105-3",  # wrong check digit
-        "30-7123450-9",  # too short
-        "30-712345019-9",  # too long
-        "3A-71234501-9",
-        "99-71234501-0",  # unknown prefix
+        "30-99900404-3",  # wrong check digit
+        "30-9990010-3",  # too short
+        "30-999001013-3",  # too long
+        "3A-99900101-3",
+        "99-99900101-0",  # unknown prefix
         "",
         None,
     ],
@@ -71,18 +71,18 @@ def test_invalid_cuits(value: str | None) -> None:
 
 
 def test_cuit_helpers() -> None:
-    assert normalize_cuit("30-71234501-9") == "30712345019"
+    assert normalize_cuit("30-99900101-3") == "30999001013"
     assert normalize_cuit("no es un cuit") is None
-    assert cuit_check_digit("3071234501") == 9
-    assert cuit_check_digit("3070987602") is None  # remainder 10: no valid digit exists
-    assert format_cuit("30712345019") == "30-71234501-9"
+    assert cuit_check_digit("3099900101") == 3
+    assert cuit_check_digit("3099900909") is None  # remainder 10: no valid digit exists
+    assert format_cuit("30999001013") == "30-99900101-3"
     assert format_cuit("ilegible") == "ilegible"
 
 
 def test_check_cuit_alerts() -> None:
     assert check_cuit(invoice()) == []
 
-    (bad,) = check_cuit(invoice(vendor_cuit="30-70333105-3"))
+    (bad,) = check_cuit(invoice(vendor_cuit="30-99900404-3"))
     assert bad.kind == models.INVALID_CUIT and bad.severity == "error"
     assert "dígito verificador" in bad.detail
 
@@ -168,7 +168,7 @@ def test_total_without_lines_is_skipped() -> None:
 
 def test_duplicates_by_vendor_and_number() -> None:
     first = invoice(source_file="a.pdf")
-    again = invoice(source_file="b.pdf", vendor_cuit="30712345019", number="N° 0001-00000001")
+    again = invoice(source_file="b.pdf", vendor_cuit="30999001013", number="N° 0001-00000001")
     other = invoice(source_file="c.pdf", number="0001-00000002")
 
     alerts = find_duplicates([first, again, other])
@@ -190,7 +190,7 @@ def test_duplicate_number_formats_are_equivalent() -> None:
 
 def test_same_number_from_another_vendor_is_not_a_duplicate() -> None:
     alerts = find_duplicates(
-        [invoice(source_file="a.pdf"), invoice(source_file="b.pdf", vendor_cuit="33-69012303-2")]
+        [invoice(source_file="a.pdf"), invoice(source_file="b.pdf", vendor_cuit="30-99900202-8")]
     )
     assert alerts == []
 
@@ -218,11 +218,11 @@ def test_documents_without_number_are_never_duplicates() -> None:
 
 def test_validate_runs_every_check() -> None:
     bad = invoice(
-        vendor_cuit="30-70333105-3",
+        vendor_cuit="30-99900404-3",
         items=[line("1", "10.00", "10.00")],
         total=D("99.00"),
     )
-    twin = invoice(source_file="b.pdf", vendor_cuit="30-70333105-3")
+    twin = invoice(source_file="b.pdf", vendor_cuit="30-99900404-3")
 
     kinds = [a.kind for a in validate([bad, twin])]
 
