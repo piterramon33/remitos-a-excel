@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.15"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Tests (mock mode, no Azure credentials)
+        run: pytest
+
+  infra:
+    name: Bicep build and Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the Bicep template
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: Build the container image
+        run: docker build --tag remitos-a-excel:ci .
+      - name: Smoke test the container
+        run: |
+          docker run --detach --name app --publish 8000:8000 remitos-a-excel:ci
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:8000/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs app
+          exit 1
