@@ -93,10 +93,14 @@ if ($UseLocalDocker) {
 }
 else {
     Write-Host "[3/4] Building $image in the registry (az acr build)..."
-    # --no-logs: streaming the build log can crash the CLI on Windows consoles (cp1252).
+    # --no-logs is a precaution: streaming the build log has been reported to fail on some
+    # Windows consoles. The check below confirms the image exists either way.
     az acr build --registry $registryName --image $image --no-logs $repoRoot --output none
     Assert-AzSucceeded 'Image build'
 }
+
+az acr repository show --name $registryName --image $image --output none
+Assert-AzSucceeded "Image check ($image was not found in the registry)"
 
 Write-Host '[4/4] Deploying the Container App...'
 $appUrl = az deployment group create `

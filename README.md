@@ -118,8 +118,8 @@ docker run --rm -p 8000:8000 remitos-a-excel
 Interactive API docs are at <http://127.0.0.1:8000/docs>.
 
 > Every company, CUIT, address and product in `samples/` is invented, and each PDF says so in its
-> footer. The CUITs use the `30-999…` block, well above the numbers issued so far, so they pass
-> the check-digit validation without belonging to a real company. Regenerate the samples with
+> footer. The CUITs were picked from the `30-999…` block, which is believed to be unissued: they
+> pass the check-digit validation, but they were not looked up in any registry. Regenerate the samples with
 > `python scripts/generate_samples.py`.
 
 > In mock mode only the five sample files are recognised (matched by file name). Any other file

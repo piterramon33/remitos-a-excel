@@ -3,9 +3,9 @@
     python scripts/generate_samples.py
 
 Writes ``samples/*.pdf`` and ``app/extraction/mock_responses/*.json`` from the data
-below. Every company, CUIT, address and product here is invented. The CUITs use the
-30-999xxxxx block, far above the numbers issued so far, so they cannot belong to a real
-company while still passing the check-digit validation.
+below. Every company, CUIT, address and product here is invented. The CUITs were picked
+from the 30-999xxxxx block, which is believed to be unissued; they pass the check-digit
+validation but were not looked up in any registry.
 
 The JSON files follow the Document Intelligence ``AnalyzeResult`` shape for the
 ``prebuilt-invoice`` model, but they are built by this script, not recorded from Azure.
