@@ -1,0 +1,28 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Generated workbooks
+*.xlsx
+~$*
+
+# Bicep build output and deployment leftovers
+infra/*.json
+!infra/*.parameters.json
+.azure/
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,26 @@
+[project]
+name = "remitos-a-excel"
+version = "0.1.0"
+description = "Invoices and delivery notes (PDF or photo) to a tidy Excel workbook, using Azure AI Document Intelligence."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "N"]
+ignore = [
+    "B008",   # FastAPI File(...) default is the documented way to declare uploads
+    "SIM108", # a plain if/else reads better than a long ternary
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["N806"]
