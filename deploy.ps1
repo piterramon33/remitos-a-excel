@@ -20,6 +20,7 @@ param(
     [ValidatePattern('^[a-z][a-z0-9]{2,9}$')]
     [string]$NamePrefix = 'remitos',
     # Build with local Docker and push, instead of building in the cloud with "az acr build".
+    # Without it, the script still falls back to local Docker if the registry build is refused.
     [switch]$UseLocalDocker,
     # Skip the confirmation prompt.
     [switch]$Force
@@ -80,23 +81,56 @@ $registryName = az deployment group create `
 Assert-AzSucceeded 'Infrastructure deployment'
 
 $image = "${imageRepository}:${imageTag}"
-if ($UseLocalDocker) {
+$buildLocally = [bool]$UseLocalDocker
+if (-not $buildLocally) {
+    Write-Host "[3/4] Building $image in the registry (az acr build)..."
+    # --no-logs is a precaution: streaming the build log has been reported to fail on some
+    # Windows consoles. The image check further down confirms the result either way.
+    az acr build --registry $registryName --image $image --no-logs $repoRoot --output none
+    if ($LASTEXITCODE -ne 0) {
+        # New and trial subscriptions often refuse ACR Tasks (TasksOperationsNotAllowed).
+        if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+            throw 'Building in the registry failed and Docker is not installed. Install Docker and re-run with -UseLocalDocker.'
+        }
+        Write-Warning 'Building in the registry failed. Falling back to local Docker.'
+        $buildLocally = $true
+    }
+}
+
+if ($buildLocally) {
     Write-Host "[3/4] Building $image with local Docker and pushing it..."
     $loginServer = az acr show --name $registryName --query loginServer --output tsv
     Assert-AzSucceeded 'Registry lookup'
-    az acr login --name $registryName
-    Assert-AzSucceeded 'Registry login'
+
+    # Get a registry token from Microsoft Entra ID and hand it to Docker. Retried because a
+    # slow network makes "az acr login" fall back to an interactive username prompt.
+    $token = $null
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        $token = az acr login --name $registryName --expose-token --query accessToken --output tsv
+        if ($LASTEXITCODE -eq 0 -and $token) { break }
+        $token = $null
+        Write-Warning "Registry token request failed (attempt $attempt of 3)."
+        Start-Sleep -Seconds 10
+    }
+    if (-not $token) {
+        throw 'Could not get a registry token after 3 attempts. Check your connection and re-run.'
+    }
+    # Windows PowerShell 5.1 mangles text piped into native programs, so the token goes to
+    # docker through a temporary file instead of a pipe. The file is deleted right away.
+    $tokenFile = [System.IO.Path]::GetTempFileName()
+    try {
+        [System.IO.File]::WriteAllText($tokenFile, $token)
+        cmd /c "docker login $loginServer --username 00000000-0000-0000-0000-000000000000 --password-stdin < `"$tokenFile`""
+        Assert-AzSucceeded 'Docker login'
+    }
+    finally {
+        Remove-Item -LiteralPath $tokenFile -Force -ErrorAction SilentlyContinue
+    }
+
     docker build --tag "$loginServer/$image" $repoRoot
     Assert-AzSucceeded 'Docker build'
     docker push "$loginServer/$image"
     Assert-AzSucceeded 'Docker push'
-}
-else {
-    Write-Host "[3/4] Building $image in the registry (az acr build)..."
-    # --no-logs is a precaution: streaming the build log has been reported to fail on some
-    # Windows consoles. The check below confirms the image exists either way.
-    az acr build --registry $registryName --image $image --no-logs $repoRoot --output none
-    Assert-AzSucceeded 'Image build'
 }
 
 az acr repository show --name $registryName --image $image --output none
