@@ -1,258 +1,50 @@
 {
   "apiVersion": "2024-11-30",
   "modelId": "prebuilt-invoice",
-  "stringIndexType": "textElements",
-  "content": "A\nDistribuidora El Ñandú Ficticio S.A.\nAv. de los Ejemplos 1250, Ciudad Inventada, Santa Fe\nFACTURA\nN° 0003-00001842\nFecha: 12/03/2026\nCUIT: 30-99900101-3\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-99900505-1\nYM-0500 Yerba mate suave 500 g x 10 un 12 28.450,00 341.400,00\nAZ-1000 Azúcar común 1 kg x 10 un 8 9.870,50 78.964,00\nFD-0500 Fideos tirabuzón 500 g x 12 un 15 11.320,00 169.800,00\nAC-0900 Aceite de girasol 900 ml x 12 un 6 41.990,00 251.940,00\nSubtotal $ 842.104,00\nIVA $ 176.841,84\nTOTAL $ 1.018.945,84\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
+  "content": "Distribuidora El Ñandú Ficticio S.A.\nA\nFACTURA\nAv. de los Ejemplos 1250, Ciudad Inventada, Santa Fe\nORIGINAL\nIVA Responsable Inscripto\nN° 0003-00001842\nFecha: 12/03/2026\nCUIT: 30-99900101-3\nInicio de actividades: 01/01/2020\nSeñor(es): Autoservicio La Esquina Inventada S.R.L.\nCUIT: 30-99900505-1\nDomicilio: Calle Sin Nombre 742, Villa Ejemplo, Buenos Aires\nCondición de venta: Cuenta corriente\nCódigo\nDescripción\nCantidad\nPrecio unit.\nSubtotal\nYM-0500\nYerba mate suave 500 g x 10 un\n12\n28.450,00\n341.400,00\nAZ-1000\nAzúcar común 1 kg x 10 un\n8\n9.870,50\n78.964,00\nFD-0500\nFideos tirabuzón 500 g x 12 un\n15\n11.320,00\n169.800,00\nAC-0900\nAceite de girasol 900 ml x 12 un\n6\n41.990,00\n251.940,00\nSubtotal\n$ 842.104,00\nIVA 21%\n$ 176.841,84\nTOTAL\n$ 1.018.945,84\nCOMPROBANTE FICTICIO - Datos de ejemplo, sin validez fiscal.",
   "documents": [
     {
       "docType": "invoice",
       "fields": {
-        "VendorName": {
-          "type": "string",
-          "valueString": "Distribuidora El Ñandú Ficticio S.A.",
-          "content": "Distribuidora El Ñandú Ficticio S.A.",
-          "confidence": 0.95
+        "CustomerAddress": {
+          "type": "address",
+          "content": "Calle Sin Nombre 742, Villa Ejemplo, Buenos Aires",
+          "confidence": 0.891,
+          "valueAddress": {
+            "road": "Calle Sin Nombre 742, Villa Ejemplo",
+            "city": "Buenos Aires",
+            "streetAddress": "Calle Sin Nombre 742, Villa Ejemplo"
+          }
         },
-        "VendorAddress": {
+        "CustomerAddressRecipient": {
           "type": "string",
-          "valueString": "Av. de los Ejemplos 1250, Ciudad Inventada, Santa Fe",
-          "content": "Av. de los Ejemplos 1250, Ciudad Inventada, Santa Fe",
-          "confidence": 0.9
-        },
-        "VendorTaxId": {
-          "type": "string",
-          "valueString": "30-99900101-3",
-          "content": "30-99900101-3",
-          "confidence": 0.95
+          "valueString": "Autoservicio La Esquina Inventada S.R.L.",
+          "content": "Autoservicio La Esquina Inventada S.R.L.",
+          "confidence": 0.926
         },
         "CustomerName": {
           "type": "string",
           "valueString": "Autoservicio La Esquina Inventada S.R.L.",
           "content": "Autoservicio La Esquina Inventada S.R.L.",
-          "confidence": 0.95
+          "confidence": 0.926
         },
         "CustomerTaxId": {
           "type": "string",
           "valueString": "30-99900505-1",
           "content": "30-99900505-1",
-          "confidence": 0.95
-        },
-        "InvoiceId": {
-          "type": "string",
-          "valueString": "0003-00001842",
-          "content": "0003-00001842",
-          "confidence": 0.95
+          "confidence": 0.972
         },
         "InvoiceDate": {
           "type": "date",
           "valueDate": "2026-03-12",
           "content": "12/03/2026",
-          "confidence": 0.96
+          "confidence": 0.974
         },
-        "Items": {
-          "type": "array",
-          "valueArray": [
-            {
-              "type": "object",
-              "valueObject": {
-                "ProductCode": {
-                  "type": "string",
-                  "valueString": "YM-0500",
-                  "content": "YM-0500",
-                  "confidence": 0.95
-                },
-                "Description": {
-                  "type": "string",
-                  "valueString": "Yerba mate suave 500 g x 10 un",
-                  "content": "Yerba mate suave 500 g x 10 un",
-                  "confidence": 0.95
-                },
-                "Quantity": {
-                  "type": "number",
-                  "valueNumber": 12.0,
-                  "content": "12",
-                  "confidence": 0.96
-                },
-                "UnitPrice": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 28450.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "28.450,00",
-                  "confidence": 0.94
-                },
-                "Amount": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 341400.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "341.400,00",
-                  "confidence": 0.94
-                }
-              },
-              "content": "YM-0500 Yerba mate suave 500 g x 10 un 12 28.450,00 341.400,00",
-              "confidence": 0.9
-            },
-            {
-              "type": "object",
-              "valueObject": {
-                "ProductCode": {
-                  "type": "string",
-                  "valueString": "AZ-1000",
-                  "content": "AZ-1000",
-                  "confidence": 0.95
-                },
-                "Description": {
-                  "type": "string",
-                  "valueString": "Azúcar común 1 kg x 10 un",
-                  "content": "Azúcar común 1 kg x 10 un",
-                  "confidence": 0.95
-                },
-                "Quantity": {
-                  "type": "number",
-                  "valueNumber": 8.0,
-                  "content": "8",
-                  "confidence": 0.96
-                },
-                "UnitPrice": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 9870.5,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "9.870,50",
-                  "confidence": 0.94
-                },
-                "Amount": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 78964.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "78.964,00",
-                  "confidence": 0.94
-                }
-              },
-              "content": "AZ-1000 Azúcar común 1 kg x 10 un 8 9.870,50 78.964,00",
-              "confidence": 0.9
-            },
-            {
-              "type": "object",
-              "valueObject": {
-                "ProductCode": {
-                  "type": "string",
-                  "valueString": "FD-0500",
-                  "content": "FD-0500",
-                  "confidence": 0.95
-                },
-                "Description": {
-                  "type": "string",
-                  "valueString": "Fideos tirabuzón 500 g x 12 un",
-                  "content": "Fideos tirabuzón 500 g x 12 un",
-                  "confidence": 0.95
-                },
-                "Quantity": {
-                  "type": "number",
-                  "valueNumber": 15.0,
-                  "content": "15",
-                  "confidence": 0.96
-                },
-                "UnitPrice": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 11320.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "11.320,00",
-                  "confidence": 0.94
-                },
-                "Amount": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 169800.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "169.800,00",
-                  "confidence": 0.94
-                }
-              },
-              "content": "FD-0500 Fideos tirabuzón 500 g x 12 un 15 11.320,00 169.800,00",
-              "confidence": 0.9
-            },
-            {
-              "type": "object",
-              "valueObject": {
-                "ProductCode": {
-                  "type": "string",
-                  "valueString": "AC-0900",
-                  "content": "AC-0900",
-                  "confidence": 0.95
-                },
-                "Description": {
-                  "type": "string",
-                  "valueString": "Aceite de girasol 900 ml x 12 un",
-                  "content": "Aceite de girasol 900 ml x 12 un",
-                  "confidence": 0.95
-                },
-                "Quantity": {
-                  "type": "number",
-                  "valueNumber": 6.0,
-                  "content": "6",
-                  "confidence": 0.96
-                },
-                "UnitPrice": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 41990.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "41.990,00",
-                  "confidence": 0.94
-                },
-                "Amount": {
-                  "type": "currency",
-                  "valueCurrency": {
-                    "currencySymbol": "$",
-                    "amount": 251940.0,
-                    "currencyCode": "ARS"
-                  },
-                  "content": "251.940,00",
-                  "confidence": 0.94
-                }
-              },
-              "content": "AC-0900 Aceite de girasol 900 ml x 12 un 6 41.990,00 251.940,00",
-              "confidence": 0.9
-            }
-          ]
-        },
-        "SubTotal": {
-          "type": "currency",
-          "valueCurrency": {
-            "currencySymbol": "$",
-            "amount": 842104.0,
-            "currencyCode": "ARS"
-          },
-          "content": "842.104,00",
-          "confidence": 0.94
-        },
-        "TotalTax": {
-          "type": "currency",
-          "valueCurrency": {
-            "currencySymbol": "$",
-            "amount": 176841.84,
-            "currencyCode": "ARS"
-          },
-          "content": "176.841,84",
-          "confidence": 0.94
+        "InvoiceId": {
+          "type": "string",
+          "valueString": "0003-00001842",
+          "content": "0003-00001842",
+          "confidence": 0.975
         },
         "InvoiceTotal": {
           "type": "currency",
@@ -261,11 +53,271 @@
             "amount": 1018945.84,
             "currencyCode": "ARS"
           },
-          "content": "1.018.945,84",
-          "confidence": 0.94
+          "content": "$ 1.018.945,84",
+          "confidence": 0.95
+        },
+        "Items": {
+          "type": "array",
+          "valueArray": [
+            {
+              "type": "object",
+              "valueObject": {
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 341400.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "341.400,00",
+                  "confidence": 0.923
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Yerba mate suave 500 g x 10 un",
+                  "content": "Yerba mate suave 500 g x 10 un",
+                  "confidence": 0.957
+                },
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "YM-0500",
+                  "content": "YM-0500",
+                  "confidence": 0.922
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 12,
+                  "content": "12",
+                  "confidence": 0.922
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 28450.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "28.450,00",
+                  "confidence": 0.922
+                }
+              },
+              "content": "YM-0500\nYerba mate suave 500 g x 10 un\n12\n28.450,00\n341.400,00",
+              "confidence": 0.923
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 78964.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "78.964,00",
+                  "confidence": 0.923
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Azúcar común 1 kg x 10 un",
+                  "content": "Azúcar común 1 kg x 10 un",
+                  "confidence": 0.957
+                },
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "AZ-1000",
+                  "content": "AZ-1000",
+                  "confidence": 0.921
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 8,
+                  "content": "8",
+                  "confidence": 0.922
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 9870.5,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "9.870,50",
+                  "confidence": 0.922
+                }
+              },
+              "content": "AZ-1000\nAzúcar común 1 kg x 10 un\n8\n9.870,50\n78.964,00",
+              "confidence": 0.923
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 169800.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "169.800,00",
+                  "confidence": 0.923
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Fideos tirabuzón 500 g x 12 un",
+                  "content": "Fideos tirabuzón 500 g x 12 un",
+                  "confidence": 0.957
+                },
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "FD-0500",
+                  "content": "FD-0500",
+                  "confidence": 0.921
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 15,
+                  "content": "15",
+                  "confidence": 0.922
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 11320.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "11.320,00",
+                  "confidence": 0.922
+                }
+              },
+              "content": "FD-0500\nFideos tirabuzón 500 g x 12 un\n15\n11.320,00\n169.800,00",
+              "confidence": 0.923
+            },
+            {
+              "type": "object",
+              "valueObject": {
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 251940.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "251.940,00",
+                  "confidence": 0.922
+                },
+                "Description": {
+                  "type": "string",
+                  "valueString": "Aceite de girasol 900 ml x 12 un",
+                  "content": "Aceite de girasol 900 ml x 12 un",
+                  "confidence": 0.958
+                },
+                "ProductCode": {
+                  "type": "string",
+                  "valueString": "AC-0900",
+                  "content": "AC-0900",
+                  "confidence": 0.921
+                },
+                "Quantity": {
+                  "type": "number",
+                  "valueNumber": 6,
+                  "content": "6",
+                  "confidence": 0.922
+                },
+                "UnitPrice": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "amount": 41990.0,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "41.990,00",
+                  "confidence": 0.922
+                }
+              },
+              "content": "AC-0900\nAceite de girasol 900 ml x 12 un\n6\n41.990,00\n251.940,00",
+              "confidence": 0.923
+            }
+          ]
+        },
+        "PaymentTerm": {
+          "type": "string",
+          "valueString": "Cuenta corriente",
+          "content": "Cuenta corriente",
+          "confidence": 0.831
+        },
+        "SubTotal": {
+          "type": "currency",
+          "valueCurrency": {
+            "currencySymbol": "$",
+            "amount": 842104.0,
+            "currencyCode": "ARS"
+          },
+          "content": "$ 842.104,00",
+          "confidence": 0.947
+        },
+        "TaxDetails": {
+          "type": "array",
+          "valueArray": [
+            {
+              "type": "object",
+              "valueObject": {
+                "Amount": {
+                  "type": "currency",
+                  "valueCurrency": {
+                    "currencySymbol": "$",
+                    "amount": 176841.84,
+                    "currencyCode": "ARS"
+                  },
+                  "content": "$ 176.841,84",
+                  "confidence": 0.918
+                },
+                "Rate": {
+                  "type": "string",
+                  "valueString": "21%",
+                  "content": "21%",
+                  "confidence": 0.922
+                }
+              },
+              "content": "IVA 21%\n$ 176.841,84",
+              "confidence": 0.901
+            }
+          ]
+        },
+        "TotalTax": {
+          "type": "currency",
+          "valueCurrency": {
+            "currencySymbol": "$",
+            "amount": 176841.84,
+            "currencyCode": "ARS"
+          },
+          "content": "$ 176.841,84",
+          "confidence": 0.95
+        },
+        "VendorAddress": {
+          "type": "address",
+          "content": "Av. de los Ejemplos 1250, Ciudad Inventada, Santa Fe",
+          "confidence": 0.888,
+          "valueAddress": {
+            "houseNumber": "1250",
+            "road": "Av. de los Ejemplos",
+            "city": "Santa Fe",
+            "streetAddress": "1250 Av. de los Ejemplos"
+          }
+        },
+        "VendorAddressRecipient": {
+          "type": "string",
+          "valueString": "Distribuidora El Ñandú Ficticio S.A.",
+          "content": "Distribuidora El Ñandú Ficticio S.A.",
+          "confidence": 0.888
+        },
+        "VendorName": {
+          "type": "string",
+          "valueString": "Distribuidora El Ñandú Ficticio S.A.",
+          "content": "Distribuidora El Ñandú Ficticio S.A.",
+          "confidence": 0.888
+        },
+        "VendorTaxId": {
+          "type": "string",
+          "valueString": "30-99900101-3",
+          "content": "30-99900101-3",
+          "confidence": 0.973
         }
       },
-      "confidence": 0.93
+      "confidence": 1
     }
   ]
 }

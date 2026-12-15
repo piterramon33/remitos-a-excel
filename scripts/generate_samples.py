@@ -1,18 +1,21 @@
-"""Generate the fictional sample documents and their saved mock responses.
+"""Generate the fictional sample documents.
 
-    python scripts/generate_samples.py
+    python scripts/generate_samples.py                        # PDFs only
+    python scripts/generate_samples.py --synthetic-responses  # PDFs + made-up mock responses
 
-Writes ``samples/*.pdf`` and ``app/extraction/mock_responses/*.json`` from the data
-below. Every company, CUIT, address and product here is invented. The CUITs were picked
-from the 30-999xxxxx block, which is believed to be unissued; they pass the check-digit
-validation but were not looked up in any registry.
+Writes ``samples/*.pdf`` from the data below. Every company, CUIT, address and product
+here is invented. The CUITs were picked from the 30-999xxxxx block, which is believed to
+be unissued; they pass the check-digit validation but were not looked up in any registry.
 
-The JSON files follow the Document Intelligence ``AnalyzeResult`` shape for the
-``prebuilt-invoice`` model, but they are built by this script, not recorded from Azure.
+The committed ``app/extraction/mock_responses/*.json`` were recorded from the real
+Azure Document Intelligence ``prebuilt-invoice`` model (see ``record_mock_responses.py``),
+so by default this script leaves them alone. ``--synthetic-responses`` overwrites them with
+responses built from the data below, for working without an Azure account.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from dataclasses import dataclass, field
 from datetime import date
@@ -378,14 +381,24 @@ def build_response(sample: Sample) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--synthetic-responses",
+        action="store_true",
+        help="also overwrite the recorded mock responses with made-up ones",
+    )
+    args = parser.parse_args()
+
     SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
-    RESPONSES_DIR.mkdir(parents=True, exist_ok=True)
+    if args.synthetic_responses:
+        RESPONSES_DIR.mkdir(parents=True, exist_ok=True)
     for sample in SAMPLES:
         build_pdf(sample, SAMPLES_DIR / f"{sample.stem}.pdf")
-        response = build_response(sample)
-        (RESPONSES_DIR / f"{sample.stem}.json").write_text(
-            json.dumps(response, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        if args.synthetic_responses:
+            response = build_response(sample)
+            (RESPONSES_DIR / f"{sample.stem}.json").write_text(
+                json.dumps(response, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
         print(f"ok  {sample.stem}")
 
 

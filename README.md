@@ -121,8 +121,13 @@ Interactive API docs are at <http://127.0.0.1:8000/docs>.
 
 > Every company, CUIT, address and product in `samples/` is invented, and each PDF says so in its
 > footer. The CUITs were picked from the `30-999…` block, which is believed to be unissued: they
-> pass the check-digit validation, but they were not looked up in any registry. Regenerate the samples with
+> pass the check-digit validation, but they were not looked up in any registry. Regenerate the PDFs with
 > `python scripts/generate_samples.py`.
+
+> The mock responses in `app/extraction/mock_responses/` were **recorded from the real Azure
+> Document Intelligence service** (`prebuilt-invoice`, API version 2024-11-30) by sending it the
+> five sample PDFs, then trimmed to the fields the parser reads. Re-record them against your own
+> resource with `python scripts/record_mock_responses.py <endpoint>` after `az login`.
 
 > In mock mode only the five sample files are recognised (matched by file name). Any other file
 > comes back as an `ERROR_EXTRACCION` alert that tells you to switch to Azure.
@@ -205,8 +210,9 @@ The script shows the subscription and asks for confirmation, then:
 3. builds the image in the registry with `az acr build` (no local Docker needed),
 4. deploys the Container App with **`minReplicas: 0`** and prints its URL.
 
-Options: `-ResourceGroup`, `-Location`, `-NamePrefix`, `-UseLocalDocker` (build locally and push,
-for subscriptions where ACR Tasks are not available) and `-Force` (skip the prompt).
+Options: `-ResourceGroup`, `-Location`, `-NamePrefix`, `-UseLocalDocker` (build with local Docker
+and push) and `-Force` (skip the prompt). New and trial subscriptions often refuse builds inside
+the registry (`TasksOperationsNotAllowed`); the script then falls back to local Docker on its own.
 
 Things to know before you deploy:
 
@@ -282,10 +288,9 @@ deploy.ps1, destroy.ps1
 
 ## Honest limitations
 
-- The mock responses are **built by the sample generator** in the `AnalyzeResult` shape; they
-  were not recorded from the live service. The Azure extractor and the Bicep template have not
-  been run against a real subscription as part of this repository, so expect to adjust details
-  the first time you deploy.
+- The five samples are clean, generated PDFs. On them the real service read every header field
+  and all 20 line items exactly; the only difference was a dropped accent in a supplier name that
+  wraps onto two lines. Real-world scans and phone photos have not been tested yet.
 - The invoice model does not return the document type. "Factura A", "Remito", etc. are
   detected from the page text with a simple heuristic.
 - Real-world photos (creased paper, handwriting, stamps) will extract less cleanly than the
