@@ -291,6 +291,10 @@ deploy.ps1, destroy.ps1
 - The five samples are clean, generated PDFs. On them the real service read every header field
   and all 20 line items exactly; the only difference was a dropped accent in a supplier name that
   wraps onto two lines. Real-world scans and phone photos have not been tested yet.
+- Deployment has been tested only up to the base infrastructure: `infra/main.bicep` deployed
+  the registry, Document Intelligence, identity, logs and Container Apps environment, and
+  `destroy.ps1` removed them cleanly. The Container App itself (and so the managed-identity call
+  from the running app) has not been verified end to end yet.
 - The invoice model does not return the document type. "Factura A", "Remito", etc. are
   detected from the page text with a simple heuristic.
 - Real-world photos (creased paper, handwriting, stamps) will extract less cleanly than the
