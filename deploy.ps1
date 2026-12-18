@@ -26,7 +26,10 @@ param(
     [switch]$Force
 )
 
-$ErrorActionPreference = 'Stop'
+# 'Continue', not 'Stop': az and docker write warnings and progress to stderr, and when this
+# script's output is redirected Windows PowerShell 5.1 turns each stderr line into an error,
+# which 'Stop' would make fatal. Every native command is checked through $LASTEXITCODE instead.
+$ErrorActionPreference = 'Continue'
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $template = Join-Path $repoRoot 'infra\main.bicep'
 $imageRepository = 'remitos-a-excel'
@@ -106,7 +109,7 @@ if ($buildLocally) {
     # slow network makes "az acr login" fall back to an interactive username prompt.
     $token = $null
     for ($attempt = 1; $attempt -le 3; $attempt++) {
-        $token = az acr login --name $registryName --expose-token --query accessToken --output tsv
+        $token = az acr login --name $registryName --expose-token --query accessToken --output tsv --only-show-errors
         if ($LASTEXITCODE -eq 0 -and $token) { break }
         $token = $null
         Write-Warning "Registry token request failed (attempt $attempt of 3)."
