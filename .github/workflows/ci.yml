@@ -37,14 +37,30 @@ jobs:
         run: pytest
 
   infra:
-    name: Bicep build and Docker build
+    name: Bicep build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Compile the Bicep template
         run: az bicep build --file infra/main.bicep --stdout > /dev/null
+
+  image:
+    name: Container image
+    needs: [test, infra]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # publish to ghcr.io with the workflow's own short-lived token
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
       - name: Build the container image
-        run: docker build --tag remitos-a-excel:ci .
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --tag remitos-a-excel:ci .
       - name: Smoke test the container
         run: |
           docker run --detach --name app --publish 8000:8000 remitos-a-excel:ci
@@ -54,3 +70,13 @@ jobs:
           done
           docker logs app
           exit 1
+      - name: Publish to ghcr.io (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          for tag in "${{ github.sha }}" latest; do
+            docker tag remitos-a-excel:ci "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done

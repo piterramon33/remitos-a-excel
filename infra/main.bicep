@@ -1,12 +1,10 @@
 // remitos-a-excel infrastructure.
 //
-// Deployed in two passes by deploy.ps1:
-//   1. deployApp=false -> registry, Document Intelligence, identity, logs, environment
-//   2. (image is built and pushed to the registry)
-//   3. deployApp=true  -> the Container App that runs that image
+// The container image is public: GitHub Actions builds it and publishes it to ghcr.io, so
+// there is no registry here and no pull credentials.
 //
-// No keys are stored or output anywhere: the app reaches the registry and Document
-// Intelligence with a user-assigned managed identity.
+// No keys are stored or output anywhere: the app reaches Document Intelligence with a
+// user-assigned managed identity.
 
 targetScope = 'resourceGroup'
 
@@ -28,14 +26,8 @@ param documentIntelligenceSku string = 'F0'
 @description('Disable key authentication on Document Intelligence (Microsoft Entra ID only).')
 param disableLocalAuth bool = true
 
-@description('Create the Container App. Set to true once the image is in the registry.')
-param deployApp bool = false
-
-@description('Image repository inside the registry.')
-param imageRepository string = 'remitos-a-excel'
-
-@description('Image tag to run.')
-param imageTag string = 'latest'
+@description('Public container image to run. deploy.ps1 passes it pinned by digest.')
+param image string = 'ghcr.io/piterramon33/remitos-a-excel:latest'
 
 @description('Maximum number of replicas. The minimum is always zero.')
 @minValue(1)
@@ -47,8 +39,7 @@ var tags = {
   project: 'remitos-a-excel'
 }
 
-// Built-in role definition IDs.
-var acrPullRoleId = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+// Built-in role definition ID.
 var cognitiveServicesUserRoleId = 'a97b65f3-24c7-4388-baec-2e87135dc908'
 
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -70,28 +61,6 @@ resource documentIntelligence 'Microsoft.CognitiveServices/accounts@2024-10-01' 
     customSubDomainName: 'di-${namePrefix}-${suffix}'
     publicNetworkAccess: 'Enabled'
     disableLocalAuth: disableLocalAuth
-  }
-}
-
-resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
-  name: 'acr${namePrefix}${suffix}'
-  location: location
-  tags: tags
-  sku: {
-    name: 'Basic'
-  }
-  properties: {
-    adminUserEnabled: false
-  }
-}
-
-resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(registry.id, identity.id, acrPullRoleId)
-  scope: registry
-  properties: {
-    principalId: identity.properties.principalId
-    principalType: 'ServicePrincipal'
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', acrPullRoleId)
   }
 }
 
@@ -135,7 +104,7 @@ resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   }
 }
 
-resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
+resource app 'Microsoft.App/containerApps@2024-03-01' = {
   name: 'ca-${namePrefix}-${suffix}'
   location: location
   tags: tags
@@ -155,18 +124,12 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
         transport: 'auto'
         allowInsecure: false
       }
-      registries: [
-        {
-          server: registry.properties.loginServer
-          identity: identity.id
-        }
-      ]
     }
     template: {
       containers: [
         {
           name: 'api'
-          image: '${registry.properties.loginServer}/${imageRepository}:${imageTag}'
+          image: image
           resources: {
             cpu: json('0.25')
             memory: '0.5Gi'
@@ -216,13 +179,10 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
     }
   }
   dependsOn: [
-    acrPull
     documentIntelligenceUser
   ]
 }
 
-output registryName string = registry.name
-output registryLoginServer string = registry.properties.loginServer
 output documentIntelligenceName string = documentIntelligence.name
 output documentIntelligenceEndpoint string = documentIntelligence.properties.endpoint
-output appUrl string = deployApp ? 'https://${app!.properties.configuration.ingress.fqdn}' : ''
+output appUrl string = 'https://${app.properties.configuration.ingress.fqdn}'

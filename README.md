@@ -188,7 +188,8 @@ ruff format --check .
 The suite covers number/date/field parsing, every validation, and an end-to-end test that
 uploads the five samples through the API and opens the returned workbook. It runs in mock mode,
 with no Azure credentials and no network. GitHub Actions runs lint and tests on Python 3.12,
-3.13 and 3.15, compiles the Bicep template and builds and smoke-tests the container image.
+3.13 and 3.15, compiles the Bicep template and builds and smoke-tests the container image. On
+`main` it then publishes that image to `ghcr.io/piterramon33/remitos-a-excel`.
 
 ## Deploying to Azure
 
@@ -201,24 +202,24 @@ az login
 .\deploy.ps1
 ```
 
-The script shows the subscription and asks for confirmation, then:
+Docker is not needed: the script deploys the public image that GitHub Actions publishes to
+`ghcr.io`. It checks that the image can be pulled without credentials, shows the subscription and
+asks for confirmation, then:
 
 1. creates the resource group (`rg-remitos-a-excel` in `eastus2` by default),
-2. deploys `infra/main.bicep`: Document Intelligence (**F0, free**), a Basic container registry,
-   a user-assigned managed identity with its two role assignments, a Log Analytics workspace and
-   the Container Apps environment,
-3. builds the image in the registry with `az acr build` (no local Docker needed),
-4. deploys the Container App with **`minReplicas: 0`** and prints its URL.
+2. deploys `infra/main.bicep`: Document Intelligence (**F0, free**), a user-assigned managed
+   identity with its role assignment, a Log Analytics workspace, the Container Apps environment
+   and the Container App with **`minReplicas: 0`**, and prints the app URL.
 
-Options: `-ResourceGroup`, `-Location`, `-NamePrefix`, `-UseLocalDocker` (build with local Docker
-and push) and `-Force` (skip the prompt). New and trial subscriptions often refuse builds inside
-the registry (`TasksOperationsNotAllowed`); the script then falls back to local Docker on its own.
+Options: `-ResourceGroup`, `-Location`, `-NamePrefix`, `-Image` and `-Force` (skip the prompt). To
+deploy your own changes, fork the repo, let CI publish your image, and pass
+`-Image ghcr.io/<your-user>/remitos-a-excel:latest` (the package must be public).
 
 Things to know before you deploy:
 
-- **No secrets.** The app reaches the registry and Document Intelligence through the managed
-  identity. Key authentication on Document Intelligence is disabled and the template outputs no
-  keys.
+- **No secrets.** The app reaches Document Intelligence through the managed identity. Key
+  authentication on Document Intelligence is disabled and the template outputs no keys. The image
+  is public and contains only the code and samples in this repo.
 - **The URL is public and has no login.** Anyone who has it can spend your free pages. For
   anything beyond a demo, put authentication in front (Container Apps built-in authentication) or
   restrict ingress by IP.
@@ -234,18 +235,16 @@ region; confirm them in the [Azure pricing calculator](https://azure.microsoft.c
 |---|---|---|
 | Document Intelligence | F0 | **0** – 500 pages/month included |
 | Container Apps | Consumption, scale to zero | **0** at this volume – the monthly free grant (180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests) covers it, and idle time is not billed |
-| Container Registry | Basic | **about 5** (≈ 0.167/day) – the only fixed cost |
+| Container image | Public package on ghcr.io | **0** – no Azure registry is created |
 | Log Analytics | Pay-as-you-go | **about 0** – a small app stays far below the free ingestion allowance |
-| **Total** | | **about 5 per month** |
+| **Total** | | **about 0 per month**, with no fixed cost |
 
 Past the free tier, Document Intelligence S0 costs roughly 10 per 1,000 pages for prebuilt
-models (`documentIntelligenceSku=S0` in the template). To bring the fixed cost to zero, push the
-image to a free public registry and remove the registry from the template.
+models (`documentIntelligenceSku=S0` in the template).
 
 Sources: [Document Intelligence limits](https://learn.microsoft.com/azure/ai-services/document-intelligence/service-limits),
 [Document Intelligence pricing](https://azure.microsoft.com/pricing/details/document-intelligence/),
-[Container Apps billing](https://learn.microsoft.com/azure/container-apps/billing),
-[Container Registry pricing](https://azure.microsoft.com/pricing/details/container-registry/).
+[Container Apps billing](https://learn.microsoft.com/azure/container-apps/billing).
 
 ## Destroying everything
 
@@ -291,10 +290,10 @@ deploy.ps1, destroy.ps1
 - The five samples are clean, generated PDFs. On them the real service read every header field
   and all 20 line items exactly; the only difference was a dropped accent in a supplier name that
   wraps onto two lines. Real-world scans and phone photos have not been tested yet.
-- Deployment has been tested only up to the base infrastructure: `infra/main.bicep` deployed
-  the registry, Document Intelligence, identity, logs and Container Apps environment, and
-  `destroy.ps1` removed them cleanly. The Container App itself (and so the managed-identity call
-  from the running app) has not been verified end to end yet.
+- Deployment has been tested only up to the base infrastructure: Document Intelligence,
+  identity, logs and the Container Apps environment were deployed and removed cleanly. The
+  Container App itself (and so the managed-identity call from the running app) has not been
+  verified end to end yet.
 - The invoice model does not return the document type. "Factura A", "Remito", etc. are
   detected from the page text with a simple heuristic.
 - Real-world photos (creased paper, handwriting, stamps) will extract less cleanly than the
