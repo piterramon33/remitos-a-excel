@@ -20,7 +20,10 @@ param(
     [switch]$Force
 )
 
-$ErrorActionPreference = 'Stop'
+# 'Continue', not 'Stop': az writes warnings to stderr, and when this script's output is
+# redirected Windows PowerShell 5.1 turns each stderr line into an error, which 'Stop' would
+# make fatal. Every az command that matters is checked through $LASTEXITCODE instead.
+$ErrorActionPreference = 'Continue'
 
 if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
     throw 'Azure CLI (az) was not found. Install it from https://aka.ms/installazurecliwindows'

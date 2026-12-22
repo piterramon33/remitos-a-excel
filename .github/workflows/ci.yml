@@ -21,8 +21,8 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13", "3.15"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -37,12 +37,27 @@ jobs:
         run: pytest
 
   infra:
-    name: Bicep build
+    name: Bicep build and script check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Compile the Bicep template
         run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: Parse the PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($script in 'deploy.ps1', 'destroy.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Host "::error file=$script,line=$($e.Extent.StartLineNumber)::$($e.Message)"; $failed = $true }
+            # Windows PowerShell 5.1 reads files without a BOM as ANSI: keep the scripts ASCII.
+            if ([System.IO.File]::ReadAllBytes((Resolve-Path $script)) | Where-Object { $_ -gt 127 }) {
+              Write-Host "::error file=$script::Non-ASCII characters break Windows PowerShell 5.1."; $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+          Write-Host 'deploy.ps1 and destroy.ps1 parse cleanly.'
 
   image:
     name: Container image
@@ -54,7 +69,7 @@ jobs:
     env:
       IMAGE: ghcr.io/${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build the container image
         run: |
           docker build \
