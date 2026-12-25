@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -8,7 +9,9 @@ from app import models
 from app.models import Invoice, LineItem
 from app.validation import (
     check_cuit,
+    check_date,
     check_totals,
+    check_vat,
     cuit_check_digit,
     find_duplicates,
     format_cuit,
@@ -214,6 +217,61 @@ def test_duplicates_fall_back_to_vendor_name_without_cuit() -> None:
 
 def test_documents_without_number_are_never_duplicates() -> None:
     assert find_duplicates([invoice(number=None), invoice(source_file="b.pdf", number=None)]) == []
+
+
+# ------------------------------------------------------------------ VAT
+
+
+@pytest.mark.parametrize(
+    ("subtotal", "tax"),
+    [
+        ("1000.00", "210.00"),  # 21 %
+        ("1000.00", "105.00"),  # 10,5 %
+        ("1000.00", "270.00"),  # 27 %
+        ("1000.00", "50.00"),  # 5 %
+        ("1000.00", "25.00"),  # 2,5 %
+        ("842104.00", "176841.84"),  # a real sample: 21 % to the cent
+        ("100000.00", "21030.00"),  # 21 % with line-by-line rounding drift (0,03 %)
+    ],
+)
+def test_standard_vat_rates_are_accepted(subtotal: str, tax: str) -> None:
+    assert check_vat(invoice(subtotal=D(subtotal), tax=D(tax))) == []
+
+
+def test_vat_that_matches_no_rate_is_a_warning() -> None:
+    (alert,) = check_vat(invoice(subtotal=D("1000.00"), tax=D("180.00")))
+    assert alert.kind == models.NON_STANDARD_VAT and alert.severity == "warning"
+    assert "18 %" in alert.detail and "1.000,00" in alert.detail and "180,00" in alert.detail
+
+
+def test_vat_check_skips_documents_without_net_or_vat() -> None:
+    assert check_vat(invoice(total=D("121.00"))) == []  # Factura B: no net subtotal
+    assert check_vat(invoice(subtotal=D("100.00"))) == []  # no taxes printed
+    assert check_vat(invoice(subtotal=D("100.00"), tax=D("0"))) == []  # exempt
+    assert check_vat(invoice(subtotal=D("0"), tax=D("10.00"))) == []
+
+
+# ---------------------------------------------------------------- dates
+
+
+def test_future_issue_date_is_a_warning() -> None:
+    today = date(2026, 3, 20)
+    (alert,) = check_date(invoice(issue_date=date(2027, 3, 12)), today)
+    assert alert.kind == models.FUTURE_DATE and alert.severity == "warning"
+    assert "12/03/2027" in alert.detail and "20/03/2026" in alert.detail
+
+
+def test_past_today_and_missing_dates_are_fine() -> None:
+    today = date(2026, 3, 20)
+    assert check_date(invoice(issue_date=date(2026, 3, 12)), today) == []
+    assert check_date(invoice(issue_date=today), today) == []
+    assert check_date(invoice(issue_date=None), today) == []
+
+
+def test_validate_includes_vat_and_date_checks() -> None:
+    inv = invoice(subtotal=D("1000.00"), tax=D("180.00"), issue_date=date(2030, 1, 1))
+    kinds = [a.kind for a in validate([inv], today=date(2026, 3, 20))]
+    assert models.NON_STANDARD_VAT in kinds and models.FUTURE_DATE in kinds
 
 
 def test_validate_runs_every_check() -> None:

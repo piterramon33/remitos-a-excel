@@ -1,16 +1,21 @@
-"""Business checks: totals that do not add up, CUIT format, duplicated comprobantes."""
+"""Business checks: totals, VAT, dates, CUIT format and duplicated comprobantes."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
 from collections import defaultdict
+from datetime import date
 from decimal import Decimal
 
 from app import models
 from app.models import Alert, Invoice
 
 DEFAULT_TOLERANCE = Decimal("0.05")
+# Argentine VAT rates: general, reduced, services to companies, and the two special ones.
+VAT_RATES = (Decimal("0.21"), Decimal("0.105"), Decimal("0.27"), Decimal("0.05"), Decimal("0.025"))
+# Rounding VAT line by line can drift a little from rate x net: allow 0.05% of the net.
+_VAT_RELATIVE_TOLERANCE = Decimal("0.0005")
 _CUIT_WEIGHTS = (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
 _CUIT_PREFIXES = {"20", "23", "24", "25", "26", "27", "30", "33", "34"}
 
@@ -163,6 +168,52 @@ def check_totals(invoice: Invoice, tolerance: Decimal = DEFAULT_TOLERANCE) -> li
     return alerts
 
 
+def _percent(rate: Decimal) -> str:
+    return f"{rate * 100:.2f}".rstrip("0").rstrip(".").replace(".", ",") + " %"
+
+
+def check_vat(invoice: Invoice, tolerance: Decimal = DEFAULT_TOLERANCE) -> list[Alert]:
+    """Warn when the printed VAT is not one standard rate applied to the net subtotal.
+
+    Only documents that print both a net subtotal and taxes are checked (Factura A).
+    No VAT at all (exempt operations) is not flagged. A mix of rates, or perceptions
+    included in the taxes, also land here, so this is a warning for a person to review.
+    """
+    subtotal, tax = invoice.subtotal, invoice.tax
+    if subtotal is None or tax is None or subtotal <= 0 or tax == 0:
+        return []
+    allowed = max(tolerance, subtotal * _VAT_RELATIVE_TOLERANCE)
+    if any(abs(subtotal * rate - tax) <= allowed for rate in VAT_RATES):
+        return []
+    effective = tax / subtotal
+    rates = ", ".join(_percent(r) for r in VAT_RATES)
+    return [
+        _alert(
+            invoice,
+            "warning",
+            models.NON_STANDARD_VAT,
+            f"Los impuestos {_money(tax)} son el {_percent(effective)} del neto "
+            f"{_money(subtotal)}, que no coincide con ninguna alícuota de IVA ({rates}). "
+            "Puede haber alícuotas mezcladas o percepciones.",
+        )
+    ]
+
+
+def check_date(invoice: Invoice, today: date) -> list[Alert]:
+    """Warn when the issue date is later than today: usually a misread year."""
+    if invoice.issue_date is None or invoice.issue_date <= today:
+        return []
+    return [
+        _alert(
+            invoice,
+            "warning",
+            models.FUTURE_DATE,
+            f"La fecha de emisión {invoice.issue_date:%d/%m/%Y} es posterior a hoy "
+            f"({today:%d/%m/%Y}).",
+        )
+    ]
+
+
 def _normalize_text(value: str | None) -> str:
     text = unicodedata.normalize("NFKD", value or "")
     text = "".join(c for c in text if not unicodedata.combining(c))
@@ -211,10 +262,17 @@ def find_duplicates(invoices: list[Invoice]) -> list[Alert]:
     return alerts
 
 
-def validate(invoices: list[Invoice], tolerance: Decimal = DEFAULT_TOLERANCE) -> list[Alert]:
+def validate(
+    invoices: list[Invoice],
+    tolerance: Decimal = DEFAULT_TOLERANCE,
+    today: date | None = None,
+) -> list[Alert]:
+    today = today or date.today()
     alerts: list[Alert] = []
     for invoice in invoices:
         alerts.extend(check_cuit(invoice))
         alerts.extend(check_totals(invoice, tolerance))
+        alerts.extend(check_vat(invoice, tolerance))
+        alerts.extend(check_date(invoice, today))
     alerts.extend(find_duplicates(invoices))
     return alerts
