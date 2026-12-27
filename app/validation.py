@@ -1,4 +1,4 @@
-"""Business checks: totals, VAT, dates, CUIT format and duplicated comprobantes."""
+"""Business checks: totals, VAT, dates, CUIT format, duplicates and numbering gaps."""
 
 from __future__ import annotations
 
@@ -16,6 +16,9 @@ DEFAULT_TOLERANCE = Decimal("0.05")
 VAT_RATES = (Decimal("0.21"), Decimal("0.105"), Decimal("0.27"), Decimal("0.05"), Decimal("0.025"))
 # Rounding VAT line by line can drift a little from rate x net: allow 0.05% of the net.
 _VAT_RELATIVE_TOLERANCE = Decimal("0.0005")
+# A supplier also invoices other customers, so big jumps between two of its numbers are
+# normal. Only short runs of missing numbers suggest a lost or unsent comprobante.
+MAX_REPORTED_GAP = 5
 _CUIT_WEIGHTS = (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
 _CUIT_PREFIXES = {"20", "23", "24", "25", "26", "27", "30", "33", "34"}
 
@@ -262,6 +265,62 @@ def find_duplicates(invoices: list[Invoice]) -> list[Alert]:
     return alerts
 
 
+def _sequence(invoice: Invoice) -> tuple[tuple[str, str, str], int, list[str]] | None:
+    """Group key (vendor, type, punto de venta), sequence number and the digit groups."""
+    groups = re.findall(r"\d+", invoice.number or "")
+    vendor = normalize_cuit(invoice.vendor_cuit) or _normalize_text(invoice.vendor_name)
+    if not groups or not vendor:
+        return None
+    point_of_sale = str(int(groups[-2])) if len(groups) > 1 else ""
+    return (vendor, _normalize_text(invoice.doc_type), point_of_sale), int(groups[-1]), groups
+
+
+def _format_sequence(groups: list[str], value: int) -> str:
+    """Write ``value`` in the same shape as a known number, e.g. ``0001-00001235``."""
+    last = str(value).zfill(len(groups[-1]))
+    return "-".join([*groups[:-1], last]) if len(groups) > 1 else last
+
+
+def find_number_gaps(invoices: list[Invoice], max_gap: int = MAX_REPORTED_GAP) -> list[Alert]:
+    """Warn about short runs of missing numbers in the same supplier, type and punto de venta.
+
+    Gaps longer than ``max_gap`` are ignored: they are usually comprobantes the supplier
+    issued to other customers. Repeated numbers are left to ``find_duplicates``.
+    """
+    groups: dict[tuple[str, str, str], dict[int, tuple[Invoice, list[str]]]] = defaultdict(dict)
+    for invoice in invoices:
+        parsed = _sequence(invoice)
+        if parsed is not None:
+            key, value, digits = parsed
+            groups[key].setdefault(value, (invoice, digits))
+
+    alerts: list[Alert] = []
+    for by_number in groups.values():
+        numbers = sorted(by_number)
+        for low, high in zip(numbers, numbers[1:], strict=False):
+            missing = high - low - 1
+            if not 1 <= missing <= max_gap:
+                continue
+            previous, digits = by_number[low]
+            current, _ = by_number[high]
+            first = _format_sequence(digits, low + 1)
+            if missing == 1:
+                what = f"Falta el comprobante {first}"
+            else:
+                last = _format_sequence(digits, high - 1)
+                what = f"Faltan {missing} comprobantes ({first} a {last})"
+            alerts.append(
+                _alert(
+                    current,
+                    "warning",
+                    models.NUMBER_GAP,
+                    f"{what} entre {previous.number} ({previous.source_file}) y "
+                    f"{current.number} ({current.source_file}).",
+                )
+            )
+    return alerts
+
+
 def validate(
     invoices: list[Invoice],
     tolerance: Decimal = DEFAULT_TOLERANCE,
@@ -275,4 +334,5 @@ def validate(
         alerts.extend(check_vat(invoice, tolerance))
         alerts.extend(check_date(invoice, today))
     alerts.extend(find_duplicates(invoices))
+    alerts.extend(find_number_gaps(invoices))
     return alerts

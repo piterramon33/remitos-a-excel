@@ -14,6 +14,7 @@ from app.validation import (
     check_vat,
     cuit_check_digit,
     find_duplicates,
+    find_number_gaps,
     format_cuit,
     is_valid_cuit,
     normalize_cuit,
@@ -287,3 +288,98 @@ def test_validate_runs_every_check() -> None:
     assert kinds.count(models.INVALID_CUIT) == 2
     assert kinds.count(models.TOTAL_MISMATCH) == 1
     assert kinds.count(models.DUPLICATE) == 2
+
+
+# ----------------------------------------------------------- numbering gaps
+
+
+def test_one_missing_number_is_reported_on_the_later_document() -> None:
+    alerts = find_number_gaps(
+        [
+            invoice(source_file="a.pdf", number="0001-00001234"),
+            invoice(source_file="c.pdf", number="0001-00001236"),
+        ]
+    )
+    assert len(alerts) == 1
+    alert = alerts[0]
+    assert alert.kind == models.NUMBER_GAP
+    assert alert.severity == "warning"
+    assert alert.source_file == "c.pdf"
+    assert "Falta el comprobante 0001-00001235" in alert.detail
+    assert "a.pdf" in alert.detail
+
+
+def test_several_missing_numbers_are_listed_as_a_range() -> None:
+    alerts = find_number_gaps(
+        [
+            invoice(source_file="b.pdf", number="0001-00000010"),
+            invoice(source_file="a.pdf", number="0001-00000006"),
+        ]
+    )
+    assert len(alerts) == 1
+    assert "Faltan 3 comprobantes (0001-00000007 a 0001-00000009)" in alerts[0].detail
+
+
+def test_consecutive_numbers_and_long_jumps_are_fine() -> None:
+    alerts = find_number_gaps(
+        [
+            invoice(source_file="a.pdf", number="0001-00000001"),
+            invoice(source_file="b.pdf", number="0001-00000002"),
+            invoice(source_file="c.pdf", number="0001-00000100"),
+        ]
+    )
+    assert alerts == []
+
+
+def test_gap_limit_is_inclusive() -> None:
+    docs = [
+        invoice(source_file="a.pdf", number="1-1"),
+        invoice(source_file="b.pdf", number="1-7"),
+    ]
+    assert len(find_number_gaps(docs)) == 1
+    assert find_number_gaps(docs, max_gap=4) == []
+
+
+def test_gaps_are_counted_per_vendor_type_and_point_of_sale() -> None:
+    alerts = find_number_gaps(
+        [
+            invoice(source_file="a.pdf", number="0001-00000001"),
+            invoice(source_file="b.pdf", number="0002-00000003"),
+            invoice(source_file="c.pdf", number="0001-00000003", doc_type="Remito"),
+            invoice(source_file="d.pdf", number="0001-00000003", vendor_cuit="30-99900202-8"),
+        ]
+    )
+    assert alerts == []
+
+
+def test_duplicates_do_not_create_gaps() -> None:
+    alerts = find_number_gaps(
+        [
+            invoice(source_file="a.pdf", number="0001-00000001"),
+            invoice(source_file="b.pdf", number="1-1"),
+            invoice(source_file="c.pdf", number="0001-00000002"),
+        ]
+    )
+    assert alerts == []
+
+
+def test_documents_without_number_or_vendor_are_skipped() -> None:
+    alerts = find_number_gaps(
+        [
+            invoice(source_file="a.pdf", number=None),
+            invoice(source_file="b.pdf", vendor_cuit=None, vendor_name=None, number="1-3"),
+            invoice(source_file="c.pdf", number="1-5"),
+        ]
+    )
+    assert alerts == []
+
+
+def test_validate_includes_number_gaps() -> None:
+    alerts = validate(
+        [
+            invoice(source_file="a.pdf", number="0001-00000001"),
+            invoice(source_file="b.pdf", number="0001-00000003"),
+        ],
+        today=date(2026, 3, 20),
+    )
+    assert any(a.kind == models.NUMBER_GAP for a in alerts)

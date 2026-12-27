@@ -41,6 +41,7 @@ Alert types:
 | `CUIT_INVALIDO` | The CUIT is not 11 digits, has an unknown prefix, or fails the mod-11 check digit |
 | `CUIT_FALTANTE` | No supplier CUIT was found (warning) |
 | `DUPLICADO` | Two documents share supplier, document type and number |
+| `NUMERACION_SALTEADA` | Between two documents of the same supplier, type and point of sale, 1 to 5 numbers are missing; longer jumps are ignored because suppliers also invoice other customers (warning) |
 | `IVA_NO_ESTANDAR` | Taxes are not one Argentine VAT rate (21, 10.5, 27, 5 or 2.5 %) of the net subtotal; mixed rates or perceptions also land here (warning) |
 | `FECHA_FUTURA` | The issue date is later than today, usually a misread year (warning) |
 | `ERROR_EXTRACCION` | A file could not be read (unsupported type, too large, service error) |
