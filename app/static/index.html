@@ -89,13 +89,14 @@
 
   <div class="actions">
     <button id="convert" disabled>Convertir a Excel</button>
+    <button id="convert-csv" class="ghost" type="button" disabled>Descargar CSV</button>
     <button id="samples" class="ghost" type="button">Probar con los ejemplos</button>
     <button id="clear" class="ghost" type="button" hidden>Limpiar</button>
   </div>
 
   <div id="status" role="status" aria-live="polite"></div>
 
-  <footer>Los archivos se usan solo para armar el Excel y no se guardan en el servidor.</footer>
+  <footer>Los archivos se usan solo para armar el Excel o los CSV y no se guardan en el servidor.</footer>
 </main>
 
 <script>
@@ -103,6 +104,7 @@
   const picker = document.getElementById("picker");
   const list = document.getElementById("files");
   const convertBtn = document.getElementById("convert");
+  const csvBtn = document.getElementById("convert-csv");
   const samplesBtn = document.getElementById("samples");
   const clearBtn = document.getElementById("clear");
   const statusBox = document.getElementById("status");
@@ -125,7 +127,7 @@
       li.append(name, size);
       return li;
     }));
-    convertBtn.disabled = selected.length === 0;
+    convertBtn.disabled = csvBtn.disabled = selected.length === 0;
     clearBtn.hidden = selected.length === 0;
   }
 
@@ -168,13 +170,13 @@
     }
   });
 
-  convertBtn.addEventListener("click", async () => {
+  async function convert(format) {
     const body = new FormData();
     selected.forEach((file) => body.append("files", file, file.name));
-    convertBtn.disabled = true;
+    convertBtn.disabled = csvBtn.disabled = true;
     setStatus("Leyendo " + selected.length + " comprobante(s)…");
     try {
-      const response = await fetch("/api/convert", { method: "POST", body });
+      const response = await fetch("/api/convert?format=" + format, { method: "POST", body });
       if (!response.ok) {
         let detail = "Error " + response.status;
         try { detail = (await response.json()).detail || detail; } catch (_) {}
@@ -182,7 +184,7 @@
       }
       const blob = await response.blob();
       const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "");
-      const filename = match ? match[1] : "comprobantes.xlsx";
+      const filename = match ? match[1] : "comprobantes." + (format === "csv" ? "zip" : "xlsx");
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(blob);
 
@@ -215,9 +217,12 @@
     } catch (error) {
       setStatus(error.message || "No se pudo procesar el pedido.", true);
     } finally {
-      convertBtn.disabled = selected.length === 0;
+      convertBtn.disabled = csvBtn.disabled = selected.length === 0;
     }
-  });
+  }
+
+  convertBtn.addEventListener("click", () => convert("xlsx"));
+  csvBtn.addEventListener("click", () => convert("csv"));
 
   fetch("/health").then((r) => r.json()).then((info) => {
     document.getElementById("mode").textContent = info.extractor === "mock"

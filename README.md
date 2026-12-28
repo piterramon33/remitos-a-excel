@@ -32,6 +32,12 @@ One `.xlsx` file with three sheets:
 | `Renglones` | line item | file, supplier, number, line, code, description, quantity, unit price, subtotal |
 | `Alertas` | problem found | severity, type, file, supplier, number, detail |
 
+**Descargar CSV** returns the same three sheets as `cabeceras.csv`, `renglones.csv` and
+`alertas.csv` in one ZIP, for systems that import CSV. They use the format Excel in Spanish
+(Argentina) reads back: `;` as separator, decimal comma, dates as DD/MM/YYYY, UTF-8 with BOM.
+Text that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) gets a
+leading apostrophe.
+
 Alert types:
 
 | Type | Meaning |
@@ -112,6 +118,8 @@ Prefer the command line?
 ```powershell
 curl.exe -F "files=@samples/factura_a_el_nandu.pdf" -F "files=@samples/remito_tres_teros.pdf" -o salida.xlsx http://127.0.0.1:8000/api/convert
 ```
+
+Add `?format=csv` to the URL (and save to a `.zip`) for the CSV version described above.
 
 Or with Docker:
 

@@ -66,69 +66,81 @@ def _finish_sheet(ws: Worksheet, columns: list[str]) -> None:
         ws.column_dimensions[get_column_letter(index)].width = min(longest + 3, _MAX_WIDTH)
 
 
+def header_rows(invoices: list[Invoice], alerts: list[Alert]) -> list[list[Any]]:
+    alerts_per_file = Counter(alert.source_file for alert in alerts)
+    return [
+        [
+            invoice.source_file,
+            invoice.doc_type,
+            invoice.vendor_name,
+            format_cuit(invoice.vendor_cuit),
+            invoice.issue_date,
+            invoice.number,
+            invoice.subtotal,
+            invoice.tax,
+            invoice.total,
+            len(invoice.items),
+            alerts_per_file.get(invoice.source_file, 0),
+        ]
+        for invoice in invoices
+    ]
+
+
+def line_rows(invoices: list[Invoice]) -> list[list[Any]]:
+    return [
+        [
+            invoice.source_file,
+            invoice.vendor_name,
+            invoice.number,
+            index,
+            item.code,
+            item.description,
+            item.quantity,
+            item.unit_price,
+            item.amount,
+        ]
+        for invoice in invoices
+        for index, item in enumerate(invoice.items, start=1)
+    ]
+
+
+def alert_rows(alerts: list[Alert]) -> list[list[Any]]:
+    return [
+        [
+            alert.severity,
+            alert.kind,
+            alert.source_file,
+            alert.vendor_name,
+            alert.number,
+            alert.detail,
+        ]
+        for alert in alerts
+    ]
+
+
 def build_workbook(invoices: list[Invoice], alerts: list[Alert]) -> bytes:
     """Return the .xlsx file as bytes."""
     wb = Workbook()
-    alerts_per_file = Counter(alert.source_file for alert in alerts)
 
     ws = wb.active
     ws.title = SHEET_HEADERS
     ws.append(HEADER_COLUMNS)
-    for invoice in invoices:
+    for values in header_rows(invoices, alerts):
         _write_row(
-            ws,
-            [
-                invoice.source_file,
-                invoice.doc_type,
-                invoice.vendor_name,
-                format_cuit(invoice.vendor_cuit),
-                invoice.issue_date,
-                invoice.number,
-                invoice.subtotal,
-                invoice.tax,
-                invoice.total,
-                len(invoice.items),
-                alerts_per_file.get(invoice.source_file, 0),
-            ],
-            {5: _DATE_FORMAT, 7: _MONEY_FORMAT, 8: _MONEY_FORMAT, 9: _MONEY_FORMAT},
+            ws, values, {5: _DATE_FORMAT, 7: _MONEY_FORMAT, 8: _MONEY_FORMAT, 9: _MONEY_FORMAT}
         )
     _finish_sheet(ws, HEADER_COLUMNS)
 
     ws = wb.create_sheet(SHEET_LINES)
     ws.append(LINE_COLUMNS)
-    for invoice in invoices:
-        for index, item in enumerate(invoice.items, start=1):
-            _write_row(
-                ws,
-                [
-                    invoice.source_file,
-                    invoice.vendor_name,
-                    invoice.number,
-                    index,
-                    item.code,
-                    item.description,
-                    item.quantity,
-                    item.unit_price,
-                    item.amount,
-                ],
-                {7: _QUANTITY_FORMAT, 8: _MONEY_FORMAT, 9: _MONEY_FORMAT},
-            )
+    for values in line_rows(invoices):
+        _write_row(ws, values, {7: _QUANTITY_FORMAT, 8: _MONEY_FORMAT, 9: _MONEY_FORMAT})
     _finish_sheet(ws, LINE_COLUMNS)
 
     ws = wb.create_sheet(SHEET_ALERTS)
     ws.append(ALERT_COLUMNS)
-    for alert in alerts:
-        row = _write_row(
-            ws,
-            [
-                alert.severity,
-                alert.kind,
-                alert.source_file,
-                alert.vendor_name,
-                alert.number,
-                alert.detail,
-            ],
-        )
+    for alert, values in zip(alerts, alert_rows(alerts), strict=True):
+        row = _write_row(ws, values)
         fill = _ERROR_FILL if alert.severity == "error" else _WARNING_FILL
         for cell in ws[row]:
             cell.fill = fill
