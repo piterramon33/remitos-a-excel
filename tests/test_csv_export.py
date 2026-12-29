@@ -11,7 +11,7 @@ from io import BytesIO, StringIO
 import pytest
 
 from app.csv_export import CSV_FILES, build_csv_zip, csv_value
-from app.excel import ALERT_COLUMNS, HEADER_COLUMNS, LINE_COLUMNS
+from app.excel import ALERT_COLUMNS, HEADER_COLUMNS, LINE_COLUMNS, SUMMARY_COLUMNS
 from app.models import Invoice, LineItem
 
 
@@ -50,7 +50,7 @@ def test_csv_value(value, expected) -> None:
     assert csv_value(value) == expected
 
 
-def test_convert_samples_as_csv_returns_a_zip_with_three_tables(client, sample_files) -> None:
+def test_convert_samples_as_csv_returns_a_zip_with_four_tables(client, sample_files) -> None:
     response = client.post("/api/convert?format=csv", files=_upload(sample_files))
 
     assert response.status_code == 200
@@ -64,9 +64,11 @@ def test_convert_samples_as_csv_returns_a_zip_with_three_tables(client, sample_f
     assert tables["cabeceras.csv"][0] == HEADER_COLUMNS
     assert tables["renglones.csv"][0] == LINE_COLUMNS
     assert tables["alertas.csv"][0] == ALERT_COLUMNS
+    assert tables["resumen.csv"][0] == SUMMARY_COLUMNS
     assert len(tables["cabeceras.csv"]) == 6
     assert len(tables["renglones.csv"]) == 21
     assert len(tables["alertas.csv"]) == 5
+    assert len(tables["resumen.csv"]) == 5
 
     headers = {
         row[0]: dict(zip(HEADER_COLUMNS, row, strict=True)) for row in tables["cabeceras.csv"][1:]

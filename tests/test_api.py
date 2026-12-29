@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 
 from app import models
 from app.config import Settings
-from app.excel import ALERT_COLUMNS, HEADER_COLUMNS, LINE_COLUMNS, build_workbook
+from app.excel import ALERT_COLUMNS, HEADER_COLUMNS, LINE_COLUMNS, SUMMARY_COLUMNS, build_workbook
 from app.extraction import get_extractor
 from app.models import Invoice, LineItem
 
@@ -45,7 +45,7 @@ def test_samples_are_listed_and_downloadable(client) -> None:
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
 
 
-def test_convert_samples_returns_workbook_with_three_sheets(client, sample_files) -> None:
+def test_convert_samples_returns_workbook_with_four_sheets(client, sample_files) -> None:
     response = client.post("/api/convert", files=_upload(sample_files))
 
     assert response.status_code == 200
@@ -56,10 +56,11 @@ def test_convert_samples_returns_workbook_with_three_sheets(client, sample_files
     assert response.headers["x-alertas"] == "4"
 
     wb = load_workbook(BytesIO(response.content))
-    assert wb.sheetnames == ["Cabeceras", "Renglones", "Alertas"]
+    assert wb.sheetnames == ["Cabeceras", "Renglones", "Alertas", "Resumen"]
     assert [c.value for c in wb["Cabeceras"][1]] == HEADER_COLUMNS
     assert [c.value for c in wb["Renglones"][1]] == LINE_COLUMNS
     assert [c.value for c in wb["Alertas"][1]] == ALERT_COLUMNS
+    assert [c.value for c in wb["Resumen"][1]] == SUMMARY_COLUMNS
 
     headers = {row["Archivo"]: row for row in _rows(wb["Cabeceras"])}
     assert len(headers) == 5
@@ -89,6 +90,17 @@ def test_convert_samples_returns_workbook_with_three_sheets(client, sample_files
         models.INVALID_CUIT: {"factura_b_bebidas_litoral.pdf"},
         models.DUPLICATE: {"factura_a_el_nandu.pdf", "factura_a_el_nandu_reenviada.pdf"},
     }
+
+    # The re-sent El Ñandú invoice is counted once, and the remito has no amounts.
+    summary = {row["Proveedor"]: row for row in _rows(wb["Resumen"])}
+    assert len(summary) == 4
+    assert {row["Mes"] for row in summary.values()} == {"2026-03"}
+    nandu_month = summary["Distribuidora El Ñandú Ficticio S.A."]
+    assert nandu_month["Comprobantes"] == 1
+    assert nandu_month["Total"] == pytest.approx(1018945.84)
+    teros = summary["Almacen Mayorista Tres Teros Inventados S.A."]
+    assert teros["Sin importe"] == 1
+    assert teros["Total"] is None
 
 
 def test_unknown_and_unsupported_files_become_alerts(client, sample_files) -> None:

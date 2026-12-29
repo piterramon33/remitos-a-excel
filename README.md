@@ -24,16 +24,22 @@ This tool does the typing and flags those three problems before the data reaches
 
 ## What you get
 
-One `.xlsx` file with three sheets:
+One `.xlsx` file with four sheets:
 
 | Sheet | One row per | Columns |
 |---|---|---|
 | `Cabeceras` | document | file, type, supplier, CUIT, date, number, subtotal, taxes, total, line count, alert count |
 | `Renglones` | line item | file, supplier, number, line, code, description, quantity, unit price, subtotal |
 | `Alertas` | problem found | severity, type, file, supplier, number, detail |
+| `Resumen` | supplier and month | supplier, CUIT, month, documents, documents without amounts, subtotal, taxes, total |
 
-**Descargar CSV** returns the same three sheets as `cabeceras.csv`, `renglones.csv` and
-`alertas.csv` in one ZIP, for systems that import CSV. They use the format Excel in Spanish
+`Resumen` matches suppliers by CUIT (by name when the CUIT does not read) and counts a
+re-sent document once, so a duplicate does not inflate the month. Remitos count as
+documents but have no amounts, which is what the "documents without amounts" column shows.
+Credit notes are added like any other document; subtract them yourself if you get any.
+
+**Descargar CSV** returns the same four sheets as `cabeceras.csv`, `renglones.csv`,
+`alertas.csv` and `resumen.csv` in one ZIP, for systems that import CSV. They use the format Excel in Spanish
 (Argentina) reads back: `;` as separator, decimal comma, dates as DD/MM/YYYY, UTF-8 with BOM.
 Text that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) gets a
 leading apostrophe.
@@ -73,7 +79,7 @@ flowchart LR
 
     azure -->|prebuilt-invoice<br/>managed identity| di[(Azure AI<br/>Document Intelligence)]
     mock -.->|saved responses| files[(mock_responses/*.json)]
-    excel -->|.xlsx: Cabeceras, Renglones, Alertas| user
+    excel -->|.xlsx: Cabeceras, Renglones, Alertas, Resumen| user
 ```
 
 Both extractors return the same raw structure (the Document Intelligence `AnalyzeResult` JSON), so

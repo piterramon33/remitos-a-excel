@@ -1,4 +1,4 @@
-"""The same three sheets as CSV files in one ZIP, for systems that import CSV."""
+"""The same four sheets as CSV files in one ZIP, for systems that import CSV."""
 
 from __future__ import annotations
 
@@ -13,13 +13,15 @@ from app.excel import (
     ALERT_COLUMNS,
     HEADER_COLUMNS,
     LINE_COLUMNS,
+    SUMMARY_COLUMNS,
     alert_rows,
     header_rows,
     line_rows,
+    summary_rows,
 )
 from app.models import Alert, Invoice
 
-CSV_FILES = ("cabeceras.csv", "renglones.csv", "alertas.csv")
+CSV_FILES = ("cabeceras.csv", "renglones.csv", "alertas.csv", "resumen.csv")
 # Spreadsheets run a cell that starts with one of these as a formula.
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
@@ -52,11 +54,12 @@ def _csv_bytes(columns: list[str], rows: list[list[Any]]) -> bytes:
 
 
 def build_csv_zip(invoices: list[Invoice], alerts: list[Alert]) -> bytes:
-    """Return a ZIP with cabeceras.csv, renglones.csv and alertas.csv."""
+    """Return a ZIP with cabeceras.csv, renglones.csv, alertas.csv and resumen.csv."""
     tables = (
         (HEADER_COLUMNS, header_rows(invoices, alerts)),
         (LINE_COLUMNS, line_rows(invoices)),
         (ALERT_COLUMNS, alert_rows(alerts)),
+        (SUMMARY_COLUMNS, summary_rows(invoices)),
     )
     buffer = BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:

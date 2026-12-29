@@ -1,8 +1,9 @@
-"""Build the output workbook: Cabeceras, Renglones and Alertas."""
+"""Build the output workbook: Cabeceras, Renglones, Alertas and Resumen."""
 
 from __future__ import annotations
 
 from collections import Counter
+from decimal import Decimal
 from io import BytesIO
 from typing import Any
 
@@ -12,11 +13,12 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
 from app.models import Alert, Invoice
-from app.validation import format_cuit
+from app.validation import duplicate_key, format_cuit, normalize_cuit
 
 SHEET_HEADERS = "Cabeceras"
 SHEET_LINES = "Renglones"
 SHEET_ALERTS = "Alertas"
+SHEET_SUMMARY = "Resumen"
 
 HEADER_COLUMNS = [
     "Archivo", "Tipo", "Proveedor", "CUIT", "Fecha", "Número",
@@ -27,6 +29,12 @@ LINE_COLUMNS = [
     "Cantidad", "Precio unitario", "Subtotal",
 ]  # fmt: skip
 ALERT_COLUMNS = ["Severidad", "Tipo", "Archivo", "Proveedor", "Número", "Detalle"]
+SUMMARY_COLUMNS = [
+    "Proveedor", "CUIT", "Mes", "Comprobantes", "Sin importe",
+    "Subtotal", "Impuestos", "Total",
+]  # fmt: skip
+NO_VENDOR = "(sin proveedor)"
+NO_DATE = "(sin fecha)"
 
 _MONEY_FORMAT = "#,##0.00"
 _QUANTITY_FORMAT = "#,##0.###"
@@ -118,6 +126,49 @@ def alert_rows(alerts: list[Alert]) -> list[list[Any]]:
     ]
 
 
+def _sum(values: list[Decimal | None]) -> Decimal | None:
+    present = [v for v in values if v is not None]
+    return sum(present, Decimal(0)) if present else None
+
+
+def summary_rows(invoices: list[Invoice]) -> list[list[Any]]:
+    """One row per supplier and month, with each repeated comprobante counted once.
+
+    Suppliers are matched by CUIT when it reads well, else by name. Documents
+    without amounts (remitos) count in "Comprobantes" and "Sin importe" only.
+    """
+    seen: set[tuple[str, str, str]] = set()
+    groups: dict[tuple[str, str], list[Invoice]] = {}
+    for invoice in invoices:
+        key = duplicate_key(invoice)
+        if key is not None:
+            if key in seen:
+                continue
+            seen.add(key)
+        vendor = normalize_cuit(invoice.vendor_cuit) or (invoice.vendor_name or "").strip().lower()
+        month = f"{invoice.issue_date:%Y-%m}" if invoice.issue_date else NO_DATE
+        groups.setdefault((vendor, month), []).append(invoice)
+
+    rows = []
+    for (_, month), members in groups.items():
+        name = next((m.vendor_name for m in members if m.vendor_name), None) or NO_VENDOR
+        cuit = next((m.vendor_cuit for m in members if m.vendor_cuit), None)
+        rows.append(
+            [
+                name,
+                format_cuit(cuit),
+                month,
+                len(members),
+                sum(1 for m in members if m.total is None),
+                _sum([m.subtotal for m in members]),
+                _sum([m.tax for m in members]),
+                _sum([m.total for m in members]),
+            ]
+        )
+    rows.sort(key=lambda row: (row[0] == NO_VENDOR, row[0].lower(), row[2]))
+    return rows
+
+
 def build_workbook(invoices: list[Invoice], alerts: list[Alert]) -> bytes:
     """Return the .xlsx file as bytes."""
     wb = Workbook()
@@ -145,6 +196,12 @@ def build_workbook(invoices: list[Invoice], alerts: list[Alert]) -> bytes:
         for cell in ws[row]:
             cell.fill = fill
     _finish_sheet(ws, ALERT_COLUMNS)
+
+    ws = wb.create_sheet(SHEET_SUMMARY)
+    ws.append(SUMMARY_COLUMNS)
+    for values in summary_rows(invoices):
+        _write_row(ws, values, {6: _MONEY_FORMAT, 7: _MONEY_FORMAT, 8: _MONEY_FORMAT})
+    _finish_sheet(ws, SUMMARY_COLUMNS)
 
     buffer = BytesIO()
     wb.save(buffer)
