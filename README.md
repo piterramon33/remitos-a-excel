@@ -127,6 +127,27 @@ curl.exe -F "files=@samples/factura_a_el_nandu.pdf" -F "files=@samples/remito_tr
 
 Add `?format=csv` to the URL (and save to a `.zip`) for the CSV version described above.
 
+Or convert a whole folder without starting the server, for example once a month:
+
+```powershell
+python -m app C:\Compras\2026-03
+```
+
+It reads the PDFs and photos directly inside the folder (not its subfolders), writes
+`comprobantes_AAAAMMDD_HHMMSS.xlsx` next to them and prints every alert. Options:
+
+| Option | What it does |
+|---|---|
+| `--formato csv` | Writes the ZIP of CSVs instead of the workbook |
+| `--salida C:\Informes\marzo.xlsx` | Writes to that file instead |
+| `--sobrescribir` | Replaces the `--salida` file if it already exists (otherwise it stops) |
+
+It uses the same settings as the app, from environment variables or a `.env` file in the
+current folder. In mock mode it only knows the five samples, so `python -m app samples` is a
+quick check; set `EXTRACTOR=azure` for your own documents. Unlike the page, it has no limit on
+the number of files, but each one still has to be under `MAX_FILE_MB`. It exits with code 1
+when the folder is missing or empty, so a scheduled task can tell.
+
 Or with Docker:
 
 ```powershell
