@@ -42,7 +42,7 @@ def test_folder_becomes_a_workbook_next_to_the_documents(folder, capsys) -> None
 
     printed = capsys.readouterr().out
     assert "Procesando 5 archivos" in printed
-    assert "5 comprobantes, 20 renglones, 4 alertas (4 errores, 0 avisos)." in printed
+    assert "5 comprobantes, 20 renglones, 5 alertas (4 errores, 1 aviso)." in printed
     assert models.INVALID_CUIT in printed
     assert f"Listo: {output}" in printed
 

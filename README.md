@@ -54,6 +54,7 @@ Alert types:
 | `CUIT_FALTANTE` | No supplier CUIT was found (warning) |
 | `DUPLICADO` | Two documents share supplier, document type and number |
 | `NUMERACION_SALTEADA` | Between two documents of the same supplier, type and point of sale, 1 to 5 numbers are missing; longer jumps are ignored because suppliers also invoice other customers (warning) |
+| `REMITO_SIN_FACTURA` | No invoice of the same supplier, dated from the remito up to 30 days later, bills all its lines (same code or description, at least the same quantity). Only checked when the batch has some invoice (warning) |
 | `IVA_NO_ESTANDAR` | Taxes are not one Argentine VAT rate (21, 10.5, 27, 5 or 2.5 %) of the net subtotal; mixed rates or perceptions also land here (warning) |
 | `FECHA_FUTURA` | The issue date is later than today, usually a misread year (warning) |
 | `ERROR_EXTRACCION` | A file could not be read (unsupported type, too large, service error) |
@@ -109,7 +110,7 @@ You need Python 3.12 or newer. No Azure account is required. Commands are for Wi
 3. Open <http://127.0.0.1:8000>, click **Probar con los ejemplos** to load the five sample
    documents, then **Convertir a Excel**. The workbook downloads automatically.
 
-4. Open the workbook. You should see 5 documents, 20 line items and 4 alerts:
+4. Open the workbook. You should see 5 documents, 20 line items and 5 alerts:
 
    | Sample | What it shows |
    |---|---|
@@ -117,7 +118,7 @@ You need Python 3.12 or newer. No Azure account is required. Commands are for Wi
    | `factura_a_el_nandu_reenviada.pdf` | The same invoice sent again → `DUPLICADO` on both |
    | `factura_a_lacteos_pampa.pdf` | Printed subtotal is 15,000.00 higher than the lines → `TOTAL_NO_CIERRA` |
    | `factura_b_bebidas_litoral.pdf` | CUIT with a wrong check digit → `CUIT_INVALIDO` |
-   | `remito_tres_teros.pdf` | A delivery note with quantities and no prices (totals check is skipped) |
+   | `remito_tres_teros.pdf` | A delivery note with quantities and no prices (totals check is skipped); no invoice from that supplier came with it → `REMITO_SIN_FACTURA` |
 
 Prefer the command line?
 

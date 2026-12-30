@@ -1,11 +1,11 @@
-"""Business checks: totals, VAT, dates, CUIT format, duplicates and numbering gaps."""
+"""Business checks: totals, VAT, dates, CUIT, duplicates, numbering gaps and remitos."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from app import models
@@ -19,6 +19,9 @@ _VAT_RELATIVE_TOLERANCE = Decimal("0.0005")
 # A supplier also invoices other customers, so big jumps between two of its numbers are
 # normal. Only short runs of missing numbers suggest a lost or unsent comprobante.
 MAX_REPORTED_GAP = 5
+# A remito is usually invoiced within the month; later than this it is reported as unbilled.
+BILLING_WINDOW_DAYS = 30
+_MAX_LISTED_LINES = 3
 _CUIT_WEIGHTS = (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
 _CUIT_PREFIXES = {"20", "23", "24", "25", "26", "27", "30", "33", "34"}
 
@@ -321,6 +324,110 @@ def find_number_gaps(invoices: list[Invoice], max_gap: int = MAX_REPORTED_GAP) -
     return alerts
 
 
+def _vendor_key(invoice: Invoice) -> str:
+    return normalize_cuit(invoice.vendor_cuit) or _normalize_text(invoice.vendor_name)
+
+
+def _is_remito(invoice: Invoice) -> bool:
+    return _normalize_text(invoice.doc_type) == "remito"
+
+
+def _is_factura(invoice: Invoice) -> bool:
+    return _normalize_text(invoice.doc_type).startswith("factura")
+
+
+def _quantity(value: Decimal) -> str:
+    return f"{value.normalize():f}".replace(".", ",")
+
+
+def _remito_lines(remito: Invoice) -> list[tuple[str, Decimal | None, str]]:
+    """(match key, quantity, label) for each line: by code, else by description."""
+    lines = []
+    for item in remito.items:
+        key = _normalize_text(item.code) or _normalize_text(item.description)
+        if not key:
+            continue
+        name = item.code or item.description or ""
+        label = f"{name} × {_quantity(item.quantity)}" if item.quantity is not None else name
+        lines.append((key, item.quantity, label))
+    return lines
+
+
+def _billed_quantities(factura: Invoice) -> dict[str, Decimal | None]:
+    """Quantity per code (and per description) in an invoice. ``None``: printed without one."""
+    totals: dict[str, Decimal | None] = {}
+    for item in factura.items:
+        for key in {_normalize_text(item.code), _normalize_text(item.description)} - {""}:
+            if item.quantity is None:
+                totals.setdefault(key, None)
+            else:
+                totals[key] = (totals.get(key) or Decimal(0)) + item.quantity
+    return totals
+
+
+def _missing_lines(
+    lines: list[tuple[str, Decimal | None, str]], billed: dict[str, Decimal | None]
+) -> list[str]:
+    """Labels of the remito lines the invoice does not bill, or bills in a lower quantity."""
+
+    def short(key: str, quantity: Decimal | None) -> bool:
+        billed_quantity = billed.get(key)
+        return quantity is not None and billed_quantity is not None and billed_quantity < quantity
+
+    return [label for key, quantity, label in lines if key not in billed or short(key, quantity)]
+
+
+def find_unbilled_remitos(
+    invoices: list[Invoice], window_days: int = BILLING_WINDOW_DAYS
+) -> list[Alert]:
+    """Warn about remitos that no invoice of the same supplier seems to cover.
+
+    An invoice covers a remito when it is dated from the remito's date up to
+    ``window_days`` later and bills every remito line (same code, or description, and
+    at least the same quantity, so one invoice may cover several remitos). Batches
+    without any invoice are skipped: someone checking only remitos gets no noise.
+    """
+    facturas = [i for i in invoices if _is_factura(i)]
+    if not facturas:
+        return []
+
+    alerts: list[Alert] = []
+    for remito in invoices:
+        vendor = _vendor_key(remito)
+        if not _is_remito(remito) or not vendor:
+            continue
+        start = remito.issue_date
+        end = start + timedelta(days=window_days) if start else None
+        candidates = [
+            f
+            for f in facturas
+            if _vendor_key(f) == vendor
+            and (start is None or f.issue_date is None or start <= f.issue_date <= end)
+        ]
+        lines = _remito_lines(remito)
+        missing_by_candidate = [
+            (_missing_lines(lines, _billed_quantities(f)), f) for f in candidates
+        ]
+        if any(not missing for missing, _ in missing_by_candidate):
+            continue
+
+        period = f"entre el {start:%d/%m/%Y} y el {end:%d/%m/%Y}" if start and end else "del lote"
+        if not missing_by_candidate:
+            detail = f"No hay ninguna factura de este proveedor {period}."
+        else:
+            missing, closest = min(missing_by_candidate, key=lambda pair: len(pair[0]))
+            shown = ", ".join(missing[:_MAX_LISTED_LINES])
+            if len(missing) > _MAX_LISTED_LINES:
+                shown += f" y {len(missing) - _MAX_LISTED_LINES} más"
+            detail = (
+                f"Ninguna factura de este proveedor {period} incluye todos sus renglones. "
+                f"A la más parecida, {closest.number or 's/n'} ({closest.source_file}), "
+                f"le falta: {shown}."
+            )
+        alerts.append(_alert(remito, "warning", models.UNBILLED_REMITO, detail))
+    return alerts
+
+
 def validate(
     invoices: list[Invoice],
     tolerance: Decimal = DEFAULT_TOLERANCE,
@@ -335,4 +442,5 @@ def validate(
         alerts.extend(check_date(invoice, today))
     alerts.extend(find_duplicates(invoices))
     alerts.extend(find_number_gaps(invoices))
+    alerts.extend(find_unbilled_remitos(invoices))
     return alerts

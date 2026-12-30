@@ -57,7 +57,7 @@ def test_convert_samples_as_csv_returns_a_zip_with_four_tables(client, sample_fi
     assert response.headers["content-type"] == "application/zip"
     assert response.headers["content-disposition"].endswith('.zip"')
     assert response.headers["x-comprobantes"] == "5"
-    assert response.headers["x-alertas"] == "4"
+    assert response.headers["x-alertas"] == "5"
 
     tables = _read_zip(response.content)
     assert sorted(tables) == sorted(CSV_FILES)
@@ -67,7 +67,7 @@ def test_convert_samples_as_csv_returns_a_zip_with_four_tables(client, sample_fi
     assert tables["resumen.csv"][0] == SUMMARY_COLUMNS
     assert len(tables["cabeceras.csv"]) == 6
     assert len(tables["renglones.csv"]) == 21
-    assert len(tables["alertas.csv"]) == 5
+    assert len(tables["alertas.csv"]) == 6
     assert len(tables["resumen.csv"]) == 5
 
     headers = {

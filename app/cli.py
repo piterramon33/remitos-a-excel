@@ -52,6 +52,10 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _count(n: int, singular: str, plural: str | None = None) -> str:
+    return f"{n} {singular if n == 1 else plural or singular + 's'}"
+
+
 def find_documents(folder: Path) -> list[Path]:
     """Supported files directly inside ``folder`` (not in subfolders), sorted by name."""
     return sorted(
@@ -111,8 +115,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     lines = sum(len(i.items) for i in invoices)
     errors = sum(1 for a in alerts if a.severity == "error")
     print(
-        f"{len(invoices)} comprobantes, {lines} renglones, {len(alerts)} alertas "
-        f"({errors} errores, {len(alerts) - errors} avisos)."
+        f"{_count(len(invoices), 'comprobante')}, {_count(lines, 'renglón', 'renglones')}, "
+        f"{_count(len(alerts), 'alerta')} ({_count(errors, 'error', 'errores')}, "
+        f"{_count(len(alerts) - errors, 'aviso')})."
     )
     for alert in alerts:
         print(f"  [{alert.severity}] {alert.kind} · {alert.source_file}: {alert.detail}")

@@ -53,7 +53,7 @@ def test_convert_samples_returns_workbook_with_four_sheets(client, sample_files)
     assert response.headers["content-disposition"].endswith('.xlsx"')
     assert response.headers["x-comprobantes"] == "5"
     assert response.headers["x-renglones"] == "20"
-    assert response.headers["x-alertas"] == "4"
+    assert response.headers["x-alertas"] == "5"
 
     wb = load_workbook(BytesIO(response.content))
     assert wb.sheetnames == ["Cabeceras", "Renglones", "Alertas", "Resumen"]
@@ -89,6 +89,7 @@ def test_convert_samples_returns_workbook_with_four_sheets(client, sample_files)
         models.TOTAL_MISMATCH: {"factura_a_lacteos_pampa.pdf"},
         models.INVALID_CUIT: {"factura_b_bebidas_litoral.pdf"},
         models.DUPLICATE: {"factura_a_el_nandu.pdf", "factura_a_el_nandu_reenviada.pdf"},
+        models.UNBILLED_REMITO: {"remito_tres_teros.pdf"},
     }
 
     # The re-sent El Ñandú invoice is counted once, and the remito has no amounts.
