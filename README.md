@@ -36,7 +36,8 @@ One `.xlsx` file with four sheets:
 `Resumen` matches suppliers by CUIT (by name when the CUIT does not read) and counts a
 re-sent document once, so a duplicate does not inflate the month. Remitos count as
 documents but have no amounts, which is what the "documents without amounts" column shows.
-Credit notes are added like any other document; subtract them yourself if you get any.
+Credit notes (`Nota de crédito`) count as documents and subtract their amounts, so the
+month shows what is actually owed. The `Cabeceras` sheet keeps every amount as printed.
 
 **Descargar CSV** returns the same four sheets as `cabeceras.csv`, `renglones.csv`,
 `alertas.csv` and `resumen.csv` in one ZIP, for systems that import CSV. They use the format Excel in Spanish

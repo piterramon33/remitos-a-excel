@@ -13,7 +13,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
 from app.models import Alert, Invoice
-from app.validation import duplicate_key, format_cuit, normalize_cuit
+from app.validation import duplicate_key, format_cuit, is_credit_note, normalize_cuit
 
 SHEET_HEADERS = "Cabeceras"
 SHEET_LINES = "Renglones"
@@ -131,11 +131,19 @@ def _sum(values: list[Decimal | None]) -> Decimal | None:
     return sum(present, Decimal(0)) if present else None
 
 
+def _signed(invoice: Invoice, value: Decimal | None) -> Decimal | None:
+    """Credit notes subtract, whether the document prints the amount with a sign or not."""
+    if value is None or not is_credit_note(invoice):
+        return value
+    return -abs(value)
+
+
 def summary_rows(invoices: list[Invoice]) -> list[list[Any]]:
     """One row per supplier and month, with each repeated comprobante counted once.
 
     Suppliers are matched by CUIT when it reads well, else by name. Documents
     without amounts (remitos) count in "Comprobantes" and "Sin importe" only.
+    Credit notes count as documents and subtract their amounts.
     """
     seen: set[tuple[str, str, str]] = set()
     groups: dict[tuple[str, str], list[Invoice]] = {}
@@ -160,9 +168,9 @@ def summary_rows(invoices: list[Invoice]) -> list[list[Any]]:
                 month,
                 len(members),
                 sum(1 for m in members if m.total is None),
-                _sum([m.subtotal for m in members]),
-                _sum([m.tax for m in members]),
-                _sum([m.total for m in members]),
+                _sum([_signed(m, m.subtotal) for m in members]),
+                _sum([_signed(m, m.tax) for m in members]),
+                _sum([_signed(m, m.total) for m in members]),
             ]
         )
     rows.sort(key=lambda row: (row[0] == NO_VENDOR, row[0].lower(), row[2]))

@@ -137,3 +137,50 @@ def test_missing_supplier_and_date_go_last_with_a_label() -> None:
 
 def test_no_invoices_means_no_rows() -> None:
     assert summary_rows([]) == []
+
+
+def test_credit_notes_subtract_from_the_month() -> None:
+    rows = _as_dicts(
+        [
+            _invoice("factura.pdf", number="0001-00000010"),
+            _invoice(
+                "nota.pdf",
+                number="0001-00000003",
+                doc_type="Nota de crédito A",
+                subtotal="40.00",
+                tax="8.40",
+                total="48.40",
+            ),
+        ]
+    )
+    assert rows[0]["Comprobantes"] == 2
+    assert rows[0]["Subtotal"] == Decimal("60.00")
+    assert rows[0]["Impuestos"] == Decimal("12.60")
+    assert rows[0]["Total"] == Decimal("72.60")
+
+
+def test_a_credit_note_printed_with_a_minus_sign_is_not_added_back() -> None:
+    rows = _as_dicts(
+        [
+            _invoice("factura.pdf"),
+            _invoice(
+                "nota.pdf", doc_type="NOTA DE CREDITO B", subtotal=None, tax=None, total="-21.00"
+            ),
+        ]
+    )
+    assert rows[0]["Total"] == Decimal("100.00")
+
+
+def test_a_month_with_only_a_credit_note_is_negative() -> None:
+    rows = _as_dicts([_invoice("nota.pdf", doc_type="Nota de crédito C", subtotal=None, tax=None)])
+    assert rows[0]["Total"] == Decimal("-121.00")
+
+
+def test_debit_notes_add_like_invoices() -> None:
+    rows = _as_dicts(
+        [
+            _invoice("factura.pdf", number="0001-00000001"),
+            _invoice("debito.pdf", number="0001-00000002", doc_type="Nota de débito A"),
+        ]
+    )
+    assert rows[0]["Total"] == Decimal("242.00")

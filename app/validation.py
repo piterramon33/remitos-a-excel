@@ -336,6 +336,11 @@ def _is_factura(invoice: Invoice) -> bool:
     return _normalize_text(invoice.doc_type).startswith("factura")
 
 
+def is_credit_note(invoice: Invoice) -> bool:
+    """A nota de crédito: its amounts reduce what is owed to the supplier."""
+    return _normalize_text(invoice.doc_type).startswith("notadecredito")
+
+
 def _quantity(value: Decimal) -> str:
     return f"{value.normalize():f}".replace(".", ",")
 
